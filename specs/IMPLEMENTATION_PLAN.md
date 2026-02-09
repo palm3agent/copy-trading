@@ -49,7 +49,7 @@
 | 17 | Implement trader comparison view | done | | Side-by-side stats |
 | 18 | Add email/telegram notifications | done | | Alerts on copies |
 | 19 | Create docs/README | done | | Usage documentation |
-| 20 | Deploy to Vercel | pending | | Production deployment |
+| 20 | Deploy to Vercel | in-progress | | Production deployment |
 
 ---
 
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 19
-**Started**: 2026-02-09 23:15 UTC
-**Working On**: Task 19 - Create docs/README
-**Status**: Completed
+**Iteration**: 20
+**Started**: 2026-02-10 00:15 UTC
+**Working On**: Task 20 - Deploy to Vercel
+**Status**: In progress
 
 ---
 
