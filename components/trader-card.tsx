@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link';
+
 interface TraderCardProps {
   address: string;
   accountValue: number;
@@ -74,9 +76,12 @@ export function TraderCard({
       </div>
 
       <div className="mt-4 flex gap-2">
-        <button className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+        <Link
+          href={`/trader/${address}`}
+          className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-blue-700"
+        >
           View Profile
-        </button>
+        </Link>
         <button className="flex-1 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800">
           Copy Trader
         </button>
