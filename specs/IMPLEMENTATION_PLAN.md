@@ -48,7 +48,7 @@
 | 16 | Add predictor stats for Polymarket | done | | Accuracy, ROI rankings |
 | 17 | Implement trader comparison view | done | | Side-by-side stats |
 | 18 | Add email/telegram notifications | done | | Alerts on copies |
-| 19 | Create docs/README | in-progress | | Usage documentation |
+| 19 | Create docs/README | done | | Usage documentation |
 | 20 | Deploy to Vercel | pending | | Production deployment |
 
 ---
@@ -60,13 +60,108 @@
 **Iteration**: 19
 **Started**: 2026-02-09 23:15 UTC
 **Working On**: Task 19 - Create docs/README
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 23:15 - Iteration 19
+**Task**: Task #19 - Create docs/README
+**Result**: Completed
+**Changes**:
+- README.md: Replaced default Next.js template with comprehensive project documentation
+  - Project overview: full-stack copy trading platform for Hyperliquid and Polymarket
+  - Features section: core functionality, platform-specific features, advanced features
+  - Tech stack table: Next.js 16.1.6, React 19, TypeScript, Tailwind v4, wagmi, viem
+  - Getting started guide: prerequisites, installation, quick start (5 steps)
+  - Project structure: detailed directory tree with descriptions
+  - Configuration: environment variables, wallet config, subscription tiers, performance fees
+  - Usage: web UI navigation guide, API access examples, localStorage data
+  - Development: available scripts, code patterns, adding features, testing guide
+  - Deployment: Vercel deployment steps, environment-specific configuration
+  - Architecture: data flow diagram, real-time updates, position mirroring, fee calculation
+  - Security notes: private keys, localStorage, API security, smart contract risk
+  - Troubleshooting: wallet connection, build errors, allocation issues, notifications
+  - Contributing guide and disclaimer
+- Documentation coverage:
+  - All 18 implemented features documented
+  - Installation and setup instructions
+  - Step-by-step quick start guide
+  - API usage with curl examples
+  - Links to existing API README
+  - Development workflow and patterns
+  - Production deployment guide
+- specs/IMPLEMENTATION_PLAN.md: Updated Task #19 status from pending → in-progress → done
+  - Updated Current Iteration section to show completion
+**Tests**: Build ✓, TypeScript ✓
+**Learnings**:
+- Comprehensive README structure:
+  - Start with one-line description and feature highlights
+  - Tech stack table for quick reference
+  - Quick start guide should be action-oriented (1-5 steps)
+  - Project structure with inline comments helps onboarding
+  - Separate sections for users (usage) vs developers (development)
+- Documentation best practices:
+  - Use emojis sparingly in feature bullets for visual scanning
+  - Include both web UI and API documentation
+  - Provide troubleshooting section for common issues
+  - Security notes section for production considerations
+  - Disclaimer for trading platforms (legal protection)
+- Getting started flow:
+  - Prerequisites before installation
+  - Installation commands in order
+  - Environment variables with examples
+  - Run development server
+  - Quick start guide with numbered steps
+- Configuration documentation:
+  - Environment variables with purpose and examples
+  - Wallet configuration (networks, connectors)
+  - Subscription tiers table for comparison
+  - Performance fee explanation with examples
+- API documentation pattern:
+  - Link to detailed API README instead of duplicating
+  - Quick examples with curl commands for common use cases
+  - Show request/response format inline
+- Architecture documentation:
+  - ASCII diagram for data flow (simple, readable)
+  - Step-by-step process flows (position mirroring, fee calculation)
+  - Explain both platforms (Hyperliquid WebSocket, Polymarket polling)
+- Troubleshooting section:
+  - Group by problem category (wallet, build, allocation, notifications)
+  - Bullet points with actionable solutions
+  - Common issues from development experience
+- Production considerations:
+  - Environment-specific configuration section
+  - List of TODO items for production (Stripe, SMTP, database, auth)
+  - Security notes about MVP limitations
+- LocalStorage documentation:
+  - List all keys used by the app
+  - Show how to reset: localStorage.clear()
+  - Note about data persistence (browser only)
+- README file organization:
+  - Table of contents implicitly via headers (GitHub auto-generates)
+  - Sections flow: what → how to install → how to use → how to develop → how to deploy
+  - Technical details at end (architecture, security, troubleshooting)
+- Code examples in README:
+  - Use bash code blocks for terminal commands
+  - Use json for API examples
+  - Use plain text for directory trees
+  - Use inline backticks for filenames and variables
+- Cross-referencing:
+  - Link to API README for details
+  - Link to specs/readme.md for feature lookup
+  - Link to external resources (Vercel, Next.js docs)
+  - Use relative paths for internal links
+- Deployment documentation:
+  - Step-by-step Vercel deployment
+  - Configuration settings (framework, build command, output directory)
+  - Environment variables in Vercel dashboard
+  - Expected result (URL)
+  - Production enhancements needed beyond MVP
+**Next**: Task #20 - Deploy to Vercel (final task)
 
 ### 2026-02-09 22:30 - Iteration 18
 **Task**: Task #18 - Add email/telegram notifications
@@ -1058,8 +1153,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 18
-**Tasks Completed**: 18
+**Total Iterations**: 19
+**Tasks Completed**: 19
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 
