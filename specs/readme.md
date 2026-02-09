@@ -20,6 +20,7 @@
 | Wallet Connection | wallet, connect, metamask, walletconnect, wagmi, web3 | PRD.md | `lib/wallet-config.ts`, `components/wallet-connect.tsx` |
 | Trader Discovery | leaderboard, traders, discovery, metrics, stats, PnL, win-rate | PRD.md | `app/traders/page.tsx`, `components/trader-card.tsx` |
 | Predictor Discovery | leaderboard, predictors, discovery, accuracy, ROI, polymarket | PRD.md | `app/predictors/page.tsx`, `components/predictor-card.tsx` |
+| Trader Profile | profile, trader-page, stats, positions, trades, copy-button, allocation | PRD.md | `app/trader/[address]/page.tsx` |
 
 ---
 
@@ -59,6 +60,13 @@
 **Source**: `app/predictors/page.tsx`, `components/predictor-card.tsx`
 **Status**: Active
 **Description**: Predictor discovery and leaderboard page for Polymarket. Displays top predictors ranked by accuracy and ROI. Shows metrics including portfolio value, total PnL, accuracy rate, ROI percentage, and position counts. Features responsive grid layout, loading states, error handling, and predictor cards with "View Profile" and "Copy Predictor" actions. Currently uses sample data; production will fetch from curated leaderboard with category specialists.
+
+### Trader Profile Page
+**Keywords**: profile, trader-profile, individual-trader, trader-page, detailed-stats, performance-stats, positions-table, trades-history, recent-trades, copy-trader, copy-button, allocation, modal, dynamic-route, account-value, total-pnl, win-rate, closed-pnl, unrealized-pnl, leverage, entry-price, trade-side, long-short, buy-sell
+**Spec**: [PRD.md](../PRD.md#trader-profiles)
+**Source**: `app/trader/[address]/page.tsx`
+**Status**: Active
+**Description**: Individual trader profile page accessed via `/trader/[address]` dynamic route. Displays comprehensive trader information including performance metrics (account value, total PnL, win rate, total trades), detailed breakdowns (closed vs unrealized PnL), current positions table (asset, side, size, entry price, unrealized PnL, leverage), and recent trades history (date, asset, side, size, price, closed PnL). Features a "Copy This Trader" button that opens a modal for setting allocation amount. Implements responsive tables, loading states, error handling, and color-coded values (green for positive, red for negative).
 
 ---
 

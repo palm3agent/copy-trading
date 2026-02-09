@@ -25,7 +25,7 @@
 | 3 | Create Polymarket API client | done | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | done | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | done | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
-| 6 | Create trader profile page | in-progress | PRD.md#trader-profiles | Stats, positions, copy button |
+| 6 | Create trader profile page | done | PRD.md#trader-profiles | Stats, positions, copy button |
 | 7 | Implement copy allocation system | pending | PRD.md#copy-mechanism | Set capital per trader |
 | 8 | Build position mirroring logic for Hyperliquid | pending | | Real-time copy execution |
 | 9 | Build position mirroring logic for Polymarket | pending | | Buy/sell outcome tokens |
@@ -60,13 +60,40 @@
 **Iteration**: 6
 **Started**: 2026-02-09 10:00 UTC
 **Working On**: Task 6 - Create trader profile page
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 10:00 - Iteration 6
+**Task**: Task #6 - Create trader profile page
+**Result**: Completed
+**Changes**:
+- app/trader/[address]/page.tsx: Created dynamic route for individual trader profiles
+- components/trader-card.tsx: Updated "View Profile" button to navigate to `/trader/[address]`
+- Profile page features:
+  - Fetches comprehensive trader data using calculateTraderMetrics() and getTraderStats()
+  - Performance stats section: account value, total PnL, win rate, total trades
+  - Detailed breakdown: closed PnL, unrealized PnL, active positions count
+  - Current positions table: asset, side (long/short), size, entry price, unrealized PnL, leverage
+  - Recent trades table: date/time, asset, side (buy/sell), size, price, closed PnL
+  - Copy trader modal with allocation amount input
+- Implemented loading states, error handling, responsive design
+- Color-coded PnL values (green positive, red negative)
+- Type safety fixes for leverage.value and fill.time fields
+**Tests**: Build ✓, Lint ✓, TypeScript ✓
+**Learnings**:
+- Dynamic routes in Next.js App Router: Use [param] folder naming
+- useParams() hook to access route parameters in client components
+- Modal pattern: conditional rendering with fixed overlay and centered dialog
+- Table formatting: responsive overflow-x-auto wrapper for mobile
+- Date formatting from timestamps: new Date(timestamp).toLocaleDateString/toLocaleTimeString
+- Conditional type handling: check typeof before parsing to handle string/number variations
+- Link components need text-center class when used as buttons (flex-1 layout)
+**Next**: Task #7 - Implement copy allocation system
 
 ### 2026-02-09 09:15 - Iteration 5
 **Task**: Task #5 - Build trader discovery/leaderboard component
@@ -170,8 +197,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 5
-**Tasks Completed**: 5
+**Total Iterations**: 6
+**Tasks Completed**: 6
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

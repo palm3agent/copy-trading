@@ -57,6 +57,28 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 6
+**Discovery**: Dynamic routes and trader profile page implementation
+**Files**: app/trader/[address]/page.tsx, components/trader-card.tsx
+**Notes**:
+- Next.js dynamic routes: create folder with [param] naming, access via useParams() hook
+- useParams() returns params object in client components ('use client' required)
+- Profile page pattern: comprehensive data fetching with multiple API calls in Promise.all
+- Modal implementation: fixed overlay (fixed inset-0 z-50) with centered dialog
+- Disable button when input invalid: disabled={!copyAmount || parseFloat(copyAmount) <= 0}
+- Table pattern for financial data:
+  - overflow-x-auto wrapper for responsive horizontal scroll
+  - Border styles: border-b on rows, last:border-0 to remove bottom border on last row
+  - Color-coded values: conditional className based on positive/negative
+  - Font styling: font-mono for addresses, font-semibold for important values
+- Date formatting from timestamps:
+  - new Date(timestamp).toLocaleDateString() for date
+  - new Date(timestamp).toLocaleTimeString() for time
+- Type safety: check typeof value before parsing (handles both string and number types)
+- Link as button: add text-center class when using flex-1 for proper centering
+- Position side display: parse szi (size) to determine Long (positive) vs Short (negative)
+- Trade side display: 'B' = Buy (green), 'S' = Sell (red)
+
 ### 2026-02-09 - Iteration 5
 **Discovery**: Leaderboard and card component patterns for trader discovery
 **Files**: app/traders/page.tsx, app/predictors/page.tsx, components/trader-card.tsx, components/predictor-card.tsx
