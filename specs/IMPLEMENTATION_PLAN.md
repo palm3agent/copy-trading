@@ -46,7 +46,7 @@
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
 | 16 | Add predictor stats for Polymarket | done | | Accuracy, ROI rankings |
-| 17 | Implement trader comparison view | in-progress | | Side-by-side stats |
+| 17 | Implement trader comparison view | done | | Side-by-side stats |
 | 18 | Add email/telegram notifications | pending | | Alerts on copies |
 | 19 | Create docs/README | pending | | Usage documentation |
 | 20 | Deploy to Vercel | pending | | Production deployment |
@@ -60,13 +60,95 @@
 **Iteration**: 17
 **Started**: 2026-02-09 22:00 UTC
 **Working On**: Task 17 - Implement trader comparison view
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 22:00 - Iteration 17
+**Task**: Task #17 - Implement trader comparison view
+**Result**: Completed
+**Changes**:
+- app/compare/page.tsx: Created trader comparison page with side-by-side metrics analysis
+  - Platform selection: radio buttons for Hyperliquid (traders) vs Polymarket (predictors)
+  - Address inputs: 2-3 dynamic address fields with add/remove functionality
+  - Comparison table: side-by-side metrics with responsive horizontal scroll
+  - Hyperliquid metrics: account value, total P&L, closed P&L, unrealized P&L, win rate, total trades, active positions
+  - Polymarket metrics: portfolio value (totalValue), total P&L, accuracy, ROI, total positions, active positions
+  - Color-coded P&L: green for positive, red for negative
+  - Monospace address display with slice formatting (0x1234...5678)
+  - "View Full Profile" links at bottom for each compared trader/predictor
+  - Failed fetch handling: shows "Failed" without breaking comparison
+  - Platform switching clears metrics to prevent stale data
+- app/page.tsx: Added "Compare" button in purple theme to homepage navigation
+- app/traders/page.tsx: Added "Compare" link to header navigation
+- app/predictors/page.tsx: Added "Compare" link to header navigation
+- app/portfolio/page.tsx: Added "Compare" link to header navigation
+- specs/readme.md: Added Trader Comparison View to quick reference table and feature index
+  - Comprehensive keywords for search optimization
+  - Detailed feature description covering all functionality
+  - Platform-specific metrics documentation
+- specs/IMPLEMENTATION_PLAN.md: Updated Task #17 status from in-progress to done
+**Tests**: Build ✓, Lint ✓ (6 warnings from previous iterations, no new warnings)
+**Learnings**:
+- Side-by-side comparison pattern:
+  - Use table layout with metric names in first column
+  - Each subsequent column displays one trader/predictor's data
+  - Responsive overflow-x-auto for mobile horizontal scrolling
+  - Dynamic column generation based on number of addresses entered
+- Type guard pattern for union types:
+  - Define separate interfaces: TraderMetrics and PredictorMetrics
+  - Create type guard function: isTraderMetrics(m): m is TraderMetrics
+  - Check for unique property: return 'winRate' in m
+  - Use in conditional rendering: {metric && isTraderMetrics(metric) ? ... : ...}
+- Dynamic address field management:
+  - Array state for addresses: const [addresses, setAddresses] = useState(['', ''])
+  - Add field: setAddresses([...addresses, ''])
+  - Remove field: setAddresses(addresses.filter((_, i) => i !== index))
+  - Limit: addresses.length < 3 to cap at 3 comparisons
+  - Validation: validAddresses.filter(addr => addr.trim() !== '').length >= 2
+- Platform switching UX:
+  - Radio button onChange clears metrics: setMetrics([])
+  - Preserves addresses for convenience
+  - Updates placeholder text dynamically
+  - Prevents showing Hyperliquid metrics for Polymarket addresses
+- Parallel data fetching:
+  - Map addresses to promises: addresses.map(addr => fetchMetrics(addr))
+  - Promise.all for parallel execution
+  - Per-address try/catch to isolate failures
+  - Failed fetches return null without breaking comparison
+- Metrics alignment:
+  - Use array index to align metrics with addresses
+  - metrics[0] corresponds to addresses[0]
+  - Filter addresses to validAddresses before fetching
+  - Map over metrics array in table columns
+- Platform-specific rendering:
+  - Single table structure, conditional row content
+  - {platform === 'hyperliquid' ? <HyperliquidRows /> : <PolymarketRows />}
+  - Different metric labels and field names per platform
+  - Type guard ensures accessing correct interface properties
+- Address display in table header:
+  - Short format in column headers: address.slice(0,6)...slice(-4)
+  - font-mono for addresses
+  - normal-case to override uppercase header text
+  - "Failed" indicator for null metrics
+- Empty state validation:
+  - Check validAddresses.length < 2 before fetching
+  - Show clear error: "Please enter at least 2 addresses to compare"
+  - Prevents wasteful API calls
+- Navigation consistency:
+  - Purple theme for Compare link (distinct from blue traders/predictors)
+  - Added to all page headers: traders, predictors, portfolio, compare
+  - Homepage gets purple-themed Compare button between Predictors and Portfolio
+- Interface field name mapping:
+  - Polymarket API returns totalValue, not portfolioValue
+  - calculatePredictorMetrics() returns { totalValue, ... }
+  - Update interface to match API response exactly
+  - Prevents TypeScript build errors
+**Next**: Task #18 - Add email/telegram notifications, Task #19 - Create docs/README, or Task #20 - Deploy to Vercel
 
 ### 2026-02-09 21:45 - Iteration 16
 **Task**: Task #16 - Add predictor stats for Polymarket
@@ -841,8 +923,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 16
-**Tasks Completed**: 16
+**Total Iterations**: 17
+**Tasks Completed**: 17
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

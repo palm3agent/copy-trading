@@ -57,6 +57,88 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 17
+**Discovery**: Trader comparison view with side-by-side metrics analysis
+**Files**: app/compare/page.tsx
+**Notes**:
+- Side-by-side comparison table pattern:
+  - Use HTML table with metric names in first column
+  - Each subsequent column displays one entity's data
+  - Responsive: overflow-x-auto wrapper for mobile horizontal scroll
+  - Dynamic columns: map over metrics array to generate columns
+  - Column count = number of addresses entered (2-3)
+- Type guard for union types:
+  - Define separate interfaces: TraderMetrics vs PredictorMetrics
+  - Create type guard: isTraderMetrics(m): m is TraderMetrics { return 'winRate' in m; }
+  - Use in JSX: {metric && isTraderMetrics(metric) ? metric.winRate : '—'}
+  - Prevents accessing wrong interface properties
+- Dynamic array management for addresses:
+  - State: const [addresses, setAddresses] = useState<string[]>(['', ''])
+  - Add: setAddresses([...addresses, '']) with max length check
+  - Remove: setAddresses(addresses.filter((_, i) => i !== index))
+  - Minimum 2 addresses, maximum 3 addresses
+  - Validation: validAddresses = addresses.filter(a => a.trim() !== '')
+- Platform switching pattern:
+  - Radio buttons for platform selection (Hyperliquid vs Polymarket)
+  - onChange handler: setPlatform(value); setMetrics([])
+  - Clear metrics prevents showing stale data from different platform
+  - Preserve addresses for user convenience
+  - Dynamic placeholder text based on platform
+- Parallel data fetching with error isolation:
+  - Map: addresses.map(addr => fetchMetrics(addr).catch(() => null))
+  - Promise.all executes all fetches in parallel
+  - Per-address try/catch isolates failures
+  - Failed fetches return null without breaking comparison
+  - Display "Failed" for null entries in table
+- Metrics-to-addresses alignment:
+  - Use array index to align: metrics[0] ↔ addresses[0]
+  - Filter addresses before fetching to get validAddresses
+  - Fetch results preserve order via Promise.all
+  - Table columns iterate over metrics array with same index
+- Platform-specific conditional rendering:
+  - Single table structure, different row content per platform
+  - {platform === 'hyperliquid' ? <HyperliquidMetrics /> : <PolymarketMetrics />}
+  - Different metric labels: "Account Value" vs "Portfolio Value"
+  - Different field access: metric.accountValue vs metric.totalValue
+  - Type guard ensures safe property access
+- Color-coded values:
+  - Positive P&L: text-green-600 dark:text-green-400
+  - Negative P&L: text-red-600 dark:text-red-400
+  - Font weight: font-semibold for emphasis on main metrics
+  - Conditional className based on value comparison: value >= 0 ? 'green' : 'red'
+- Address display formatting:
+  - Table headers: monospace font for addresses
+  - Short format: address.slice(0, 6) + '...' + address.slice(-4)
+  - Override uppercase: normal-case on address spans
+  - Failed fetch: show "Failed" in red
+- Empty state validation:
+  - Check before fetch: if (validAddresses.length < 2) { setError(...); return; }
+  - Clear error message: "Please enter at least 2 addresses to compare"
+  - Prevents unnecessary API calls
+  - User-friendly validation feedback
+- Navigation integration:
+  - Purple theme for Compare link (distinct from blue/orange/green)
+  - Add to all page headers: traders, predictors, portfolio
+  - Homepage: purple button between Predictors and Portfolio
+  - Consistent nav structure: flex gap-6 items-center
+- API response field mapping:
+  - Polymarket returns totalValue, NOT portfolioValue
+  - Interface must match API exactly: totalValue: number
+  - Use correct field in rendering: metric.totalValue
+  - TypeScript catches mismatches at build time
+- Table styling patterns:
+  - Header row: border-b with uppercase small text
+  - Data rows: border-b border-zinc-100 (lighter than header)
+  - Last row: no border (or use last:border-0)
+  - Cell padding: p-4 for spacious layout
+  - Text sizing: text-sm for data, text-xs for headers
+- "View Full Profile" button pattern:
+  - Links at bottom of comparison table
+  - One button per compared trader/predictor
+  - Border style: border border-blue-600 text-blue-600
+  - Hover: hover:bg-blue-50
+  - Flex layout: flex gap-2 with flex-1 for equal widths
+
 ### 2026-02-09 - Iteration 15
 **Discovery**: Performance fee calculation with high water mark methodology
 **Files**: lib/performance-fees.ts, app/fees/page.tsx, components/performance-fees-card.tsx
