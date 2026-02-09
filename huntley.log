@@ -45,3 +45,51 @@ Perfect! Now let me output the iteration completion message:
 **Next**: Task #2 - Create Hyperliquid API client for user positions
 
 The next iteration will implement the Hyperliquid API client to fetch user positions, fills, and clearinghouse state according to PRD.md specifications.
+Excellent! Task 2 is complete. Let me now output the iteration completion summary:
+
+---
+
+## ITERATION COMPLETE
+
+**Task**: Task #2 - Create Hyperliquid API client for user positions
+
+**Status**: Completed
+
+**Changes Made**:
+- ✅ Installed `@nktkas/hyperliquid` SDK v0.31.0
+- ✅ Created `lib/hyperliquid.ts` with comprehensive API client
+- ✅ Implemented methods:
+  - `getClearinghouseState()` - Get positions, margin, account value
+  - `getUserFills()` - Get trade history
+  - `getTraderStats()` - Get comprehensive trader data
+  - `getUserPositions()` - Helper to get current positions
+  - `getAccountValue()` - Helper to get account value
+  - `calculateTraderMetrics()` - Calculate metrics for leaderboard (PnL, win rate, etc.)
+- ✅ Used SDK's native types via `Awaited<ReturnType<>>` pattern
+- ✅ Exported singleton instance for app-wide use
+- ✅ All tests passing (Build ✓, Lint ✓, TypeScript ✓)
+
+**Files Modified**:
+- `package.json`: Added Hyperliquid SDK dependency
+- `lib/hyperliquid.ts`: Created (176 lines)
+- `specs/IMPLEMENTATION_PLAN.md`: Updated task status and progress log
+- `specs/readme.md`: Added Hyperliquid API to feature index
+- `AGENTS.md`: Added SDK type extraction learnings
+
+**Commits**:
+1. `906987d` - feat: Create Hyperliquid API client for user positions
+2. `41fbd06` - docs: Update state files for Iteration 2 completion
+
+**Next**: Task #3 - Create Polymarket API client
+
+---
+
+**Sources:**
+- [Hyperliquid API SDK (nktkas)](https://github.com/nktkas/hyperliquid)
+- [Hyperliquid TypeScript SDK (nomeida)](https://github.com/nomeida/hyperliquid)
+- [@nktkas/hyperliquid on JSR](https://jsr.io/@nktkas/hyperliquid)
+- [Hyperliquid API Documentation](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api)
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 2 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m

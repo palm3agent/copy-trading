@@ -22,7 +22,7 @@
 |---|------|--------|----------------|-------|
 | 1 | Set up Next.js project with TypeScript and Tailwind | done | | Base scaffold |
 | 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
-| 3 | Create Polymarket API client | pending | PRD.md#data-sources | CLOB API wrapper |
+| 3 | Create Polymarket API client | in-progress | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | pending | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
 | 6 | Create trader profile page | pending | PRD.md#trader-profiles | Stats, positions, copy button |
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 2
-**Started**: 2026-02-09 06:15 UTC
-**Working On**: Task 2 - Create Hyperliquid API client for user positions
-**Status**: Completed
+**Iteration**: 3
+**Started**: 2026-02-09 07:30 UTC
+**Working On**: Task 3 - Create Polymarket API client
+**Status**: In progress
 
 ---
 
