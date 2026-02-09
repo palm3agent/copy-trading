@@ -231,7 +231,9 @@ export async function syncPositions(
 
 /**
  * Start monitoring and mirroring a trader's positions
- * This would typically run as a background service
+ * This function is now deprecated in favor of using HyperliquidWebSocketManager directly
+ *
+ * @deprecated Use hyperliquidWebSocket.startMirroring() instead for real-time mirroring
  */
 export async function startMirroring(
   traderAddress: string,
@@ -262,8 +264,9 @@ export async function startMirroring(
 
   console.log(`Mirror results:`, results);
 
-  // TODO: Set up WebSocket subscription for real-time updates
-  // This would listen to trader's position changes and mirror them immediately
+  // For real-time WebSocket mirroring, use:
+  // import { hyperliquidWebSocket } from './hyperliquid-websocket';
+  // await hyperliquidWebSocket.startMirroring(traderAddress, followerAddress, followerWallet);
 }
 
 /**
@@ -271,8 +274,8 @@ export async function startMirroring(
  */
 export async function stopMirroring(
   traderAddress: string,
-  followerAddress: string,
-  followerWallet: PrivateKeyAccount
+  _followerAddress: string,
+  _followerWallet: PrivateKeyAccount
 ): Promise<MirrorResult[]> {
   // Get allocation to identify which positions are mirrored
   const allocation = copyAllocations.getAllocationByTrader('hyperliquid', traderAddress);

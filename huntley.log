@@ -421,3 +421,71 @@ Excellent! Task completed successfully. Let me output the completion summary:
 [0;34m═══════════════════════════════════════════════════════════[0m
 [0;32mIteration 9 of 50[0m
 [0;34m═══════════════════════════════════════════════════════════[0m
+### 5.4 Exit
+
+---
+
+## ITERATION COMPLETE
+
+**Task**: Task #10 - Create portfolio dashboard
+
+**Status**: Completed
+
+**What Was Done**:
+- Created `/app/portfolio/page.tsx` with full portfolio management interface
+- Overview stats section showing total allocated, active copies, unrealized P&L, and total allocations
+- Comprehensive allocations table with platform badges, status indicators, and action buttons
+- Allocation management: pause, resume, stop, and delete functionality
+- Empty state with CTAs to browse traders/predictors
+- Integration with copyAllocations manager and API clients
+- Added portfolio link to homepage navigation
+- Follows all existing patterns and conventions
+- Build ✓ Lint ✓ TypeScript ✓
+
+**Next**: Task #11 - Add copy settings (max size, stop loss, filters) is the next pending task in the implementation plan.
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 10 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m
+Perfect! Now let me output the iteration summary:
+
+---
+
+## ITERATION COMPLETE
+
+**Task**: Task #11 - Add copy settings (max size, stop loss, filters)
+
+**Status**: Completed
+
+**What was done**:
+- Added collapsible advanced settings section to all copy modals (trader cards, predictor cards, and trader profile page)
+- Implemented 4 settings fields:
+  1. **Max Position Size** (% of allocation) - limits individual positions
+  2. **Stop Loss Override** (%) - automatically stops copying on losses
+  3. **Asset/Market Filters** (comma-separated) - copies only specific assets/markets
+  4. **Execution Delay** (seconds) - waits before copying trades
+- Settings are collapsible with "Show/Hide Advanced Settings" toggle button
+- All settings are optional with sensible defaults (max=100%, delay=0)
+- Settings validation ensures valid ranges and parsing
+- Consistent UI/UX across all three copy entry points
+- Platform-specific naming: "Asset Filters" for Hyperliquid, "Market Filters" for Polymarket
+
+**Changes**:
+- `components/trader-card.tsx`: Added advanced settings to Hyperliquid trader copy modal
+- `components/predictor-card.tsx`: Added advanced settings to Polymarket predictor copy modal  
+- `app/trader/[address]/page.tsx`: Added advanced settings to trader profile copy modal
+- All modals now pass validated settings object to `copyAllocations.createAllocation()`
+
+**Tests**: 
+- Build: ✓ (compiled successfully)
+- Lint: ✓ (5 warnings from previous iterations' TODO functions, not related to this task)
+
+**Commits**:
+- `208337e` - feat: Add advanced copy settings UI to all copy modals
+- `b270449` - docs: Update state files for Iteration 11 completion
+
+**Next**: Task #12 - Implement WebSocket for real-time position updates
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 11 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m

@@ -11,6 +11,7 @@
   "dependencies": {
     "@nktkas/hyperliquid": "^0.31.0",
     "@polymarket/clob-client": "^5.2.1",
+    "@polymarket/real-time-data-client": "^1.4.0",
     "@tanstack/react-query": "^5.90.20",
     "next": "16.1.6",
     "react": "19.2.3",

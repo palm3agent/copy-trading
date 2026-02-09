@@ -104,8 +104,8 @@ export async function mirrorPosition(
       }
     }
 
-    // Get current market price for the token
-    const currentPrice = await polymarket.getPrice(predictorPosition.asset, 'BUY');
+    // Get current market price for the token (for reference, not used in market orders)
+    // const currentPrice = await polymarket.getPrice(predictorPosition.asset, 'BUY');
 
     // Create and post market order
     // Use market order (FOK) to ensure immediate execution
@@ -191,7 +191,9 @@ export async function syncPositions(
 
 /**
  * Start monitoring and mirroring a predictor's positions
- * This would typically run as a background service
+ * This function is now deprecated in favor of using PolymarketWebSocketManager directly
+ *
+ * @deprecated Use polymarketWebSocket.startMirroring() instead for real-time mirroring with polling
  */
 export async function startMirroring(
   predictorAddress: string,
@@ -229,8 +231,9 @@ export async function startMirroring(
 
   console.log(`Mirror results:`, results);
 
-  // TODO: Set up WebSocket or polling for real-time updates
-  // Polymarket doesn't have WebSocket, so we'd need to poll positions API
+  // For real-time polling mirroring, use:
+  // import { polymarketWebSocket } from './polymarket-websocket';
+  // await polymarketWebSocket.startMirroring(predictorAddress, followerAddress, followerWallet);
 }
 
 /**
@@ -238,8 +241,8 @@ export async function startMirroring(
  */
 export async function stopMirroring(
   predictorAddress: string,
-  followerAddress: string,
-  followerWallet: Wallet | JsonRpcSigner
+  _followerAddress: string,
+  _followerWallet: Wallet | JsonRpcSigner
 ): Promise<MirrorResult[]> {
   // Get allocation to identify which positions are mirrored
   const allocation = copyAllocations.getAllocationByTrader('polymarket', predictorAddress);
@@ -251,12 +254,12 @@ export async function stopMirroring(
   // Update allocation status to stopped
   copyAllocations.stopAllocation(allocation.id);
 
-  // Create CLOB client for follower
-  const followerClient = new ClobClient(
-    'https://clob.polymarket.com',
-    137, // Polygon mainnet
-    followerWallet
-  );
+  // TODO: Create CLOB client for follower to close positions
+  // const followerClient = new ClobClient(
+  //   'https://clob.polymarket.com',
+  //   137, // Polygon mainnet
+  //   followerWallet
+  // );
 
   // TODO: Close all mirrored positions
   // This would need to:
@@ -277,8 +280,8 @@ export async function closePosition(
   followerClient: ClobClient
 ): Promise<MirrorResult> {
   try {
-    // Get current market price for the token
-    const currentPrice = await polymarket.getPrice(tokenId, 'SELL');
+    // Get current market price for the token (for reference, not used in market orders)
+    // const currentPrice = await polymarket.getPrice(tokenId, 'SELL');
 
     // Create and post market order to SELL the position
     const result = await followerClient.createAndPostMarketOrder(
