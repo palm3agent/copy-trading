@@ -28,7 +28,7 @@
 | 6 | Create trader profile page | done | PRD.md#trader-profiles | Stats, positions, copy button |
 | 7 | Implement copy allocation system | done | PRD.md#copy-mechanism | Set capital per trader |
 | 8 | Build position mirroring logic for Hyperliquid | done | | Real-time copy execution |
-| 9 | Build position mirroring logic for Polymarket | in-progress | | Buy/sell outcome tokens |
+| 9 | Build position mirroring logic for Polymarket | done | | Buy/sell outcome tokens |
 | 10 | Create portfolio dashboard | pending | PRD.md#portfolio-dashboard | Allocations, P&L by trader |
 
 ### Normal Priority
@@ -60,13 +60,66 @@
 **Iteration**: 9
 **Started**: 2026-02-09 13:15 UTC
 **Working On**: Task 9 - Build position mirroring logic for Polymarket
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 13:15 - Iteration 9
+**Task**: Task #9 - Build position mirroring logic for Polymarket
+**Result**: Completed
+**Changes**:
+- lib/polymarket-mirror.ts: Created position mirroring service for Polymarket
+  - Core functions: mirrorPosition(), syncPositions(), startMirroring(), stopMirroring()
+  - Helper functions: closePosition(), adjustPosition()
+  - calculateMirrorSize(): Proportional sizing based on predictor's account value and user allocation
+  - Order execution via @polymarket/clob-client's ClobClient.createAndPostMarketOrder()
+  - Support for allocation settings: maxPositionSize, assetFilters, delaySeconds
+  - Market order execution: FOK (Fill or Kill) for immediate execution
+  - Integration with existing polymarket client and copyAllocations manager
+  - Uses Wallet or JsonRpcSigner from @ethersproject for wallet signing
+- specs/readme.md: Added Position Mirroring (Polymarket) feature to lookup table and feature index
+- AGENTS.md: Added Iteration 9 learnings on Polymarket CLOB API integration
+**Tests**: Build ✓, Lint ✓ (5 warnings for unused params in TODO functions)
+**Learnings**:
+- Polymarket CLOB API structure:
+  - ClobClient constructor: (host, chainId, signer, creds)
+  - Signer types: Wallet | JsonRpcSigner from @ethersproject
+  - Chain IDs: 137 (Polygon mainnet), 80002 (Polygon Amoy testnet)
+- Order creation methods:
+  - createAndPostMarketOrder() for market orders (FOK/FAK)
+  - Returns: { success: boolean, orderID: string, errorMsg: string }
+- UserMarketOrder structure:
+  - tokenID: outcome token ID from position.asset
+  - amount: BUY = USD value, SELL = shares
+  - side: Side.BUY | Side.SELL (enum from SDK)
+  - orderType: OrderType.FOK | OrderType.FAK
+- Order types:
+  - FOK (Fill or Kill): Must fill completely or cancel entirely
+  - FAK (Fill and Kill): Partial fills allowed, rest canceled
+- Position sizing on Polymarket:
+  - Positions measured in "shares" of outcome tokens
+  - Size = Value / AvgPrice to convert USD to shares
+  - Minimum size: 0.01 shares
+  - No leverage (binary outcome tokens, not margin trading)
+- Position operations:
+  - Open: BUY market order with amount in USD value
+  - Close: SELL market order with amount in shares
+  - Adjust: Calculate diff and BUY/SELL accordingly
+- Key differences from Hyperliquid:
+  - No asset ID mapping (use tokenID directly from position data)
+  - Market orders use amount parameter (not price + size)
+  - BUY amount = USD value, SELL amount = shares
+  - Simple order response (success/orderID/errorMsg)
+  - No leverage, margin, or reduceOnly concepts
+- Integration pattern similar to Hyperliquid:
+  - Use polymarket singleton for data fetching
+  - Create new ClobClient instance per follower (needs wallet)
+  - Leverage copyAllocations manager for settings
+**Next**: Task #10 - Create portfolio dashboard
 
 ### 2026-02-09 12:45 - Iteration 8
 **Task**: Task #8 - Build position mirroring logic for Hyperliquid
@@ -268,8 +321,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 8
-**Tasks Completed**: 8
+**Total Iterations**: 9
+**Tasks Completed**: 9
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 
