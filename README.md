@@ -333,7 +333,9 @@ Currently using manual testing. To test:
 
 ## Deployment
 
-### Deploy to Vercel
+**📘 See [DEPLOYMENT.md](./DEPLOYMENT.md) for comprehensive deployment guide**
+
+### Quick Deploy to Vercel
 
 1. Push code to GitHub
 
@@ -346,7 +348,7 @@ Currently using manual testing. To test:
      - Build Command: `npm run build`
      - Output Directory: `.next`
 
-3. Add environment variables in Vercel dashboard:
+3. Add environment variables in Vercel dashboard (optional):
    ```
    NEXT_PUBLIC_TELEGRAM_WEBHOOK=https://...
    ```

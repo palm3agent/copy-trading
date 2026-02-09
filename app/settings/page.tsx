@@ -29,7 +29,7 @@ export default function SettingsPage() {
   // Load subscription from localStorage on mount
   useEffect(() => {
     loadSubscription();
-  }, [loadSubscription]);
+  }, []);
 
   const handleUpgrade = (tier: SubscriptionTier) => {
     setSelectedTier(tier);
