@@ -37,7 +37,7 @@
 |---|------|--------|----------------|-------|
 | 11 | Add copy settings (max size, stop loss, filters) | done | PRD.md#copy-mechanism | User preferences |
 | 12 | Implement WebSocket for real-time position updates | done | | Live mirroring |
-| 13 | Create ACP offering for copy signals | in-progress | PRD.md#acp-integration | Agent service |
+| 13 | Create ACP offering for copy signals | done | PRD.md#acp-integration | Agent service |
 | 14 | Add subscription/payment system | pending | PRD.md#revenue-model | Stripe or crypto |
 | 15 | Build performance fee calculation | pending | | Track and charge % of profits |
 
@@ -60,13 +60,98 @@
 **Iteration**: 13
 **Started**: 2026-02-09 18:00 UTC
 **Working On**: Task 13 - Create ACP offering for copy signals
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 18:30 - Iteration 13
+**Task**: Task #13 - Create ACP offering for copy signals
+**Result**: Completed
+**Changes**:
+- app/api/trader-stats/route.ts: Created GET endpoint for trader/predictor statistics
+  - Returns comprehensive stats: account value, PnL, win rate, positions for Hyperliquid
+  - Returns portfolio value, accuracy, ROI, positions for Polymarket
+  - Query params: address (required), platform (required)
+  - Edge runtime for fast global responses
+  - Full type safety with proper error handling
+- app/api/copy-signal/route.ts: Created GET endpoint for recent position changes
+  - Returns new positions opened since a given timestamp
+  - For Hyperliquid: fetches userFills and groups by asset to identify new positions
+  - For Polymarket: returns current positions (historical tracking TODO)
+  - Query params: address, platform, since (timestamp, defaults to 24h)
+  - Calculates average entry price for Hyperliquid position changes
+  - Edge runtime for fast responses
+- app/api/copy-execute/route.ts: Created POST endpoint for executing copy trades
+  - Executes proportional copy trade mirroring a trader's position
+  - Supports both Hyperliquid and Polymarket platforms
+  - Request body: platform, traderAddress, followerAddress, followerPrivateKey, asset, allocationAmount, settings
+  - Settings: maxPositionSize, delaySeconds for execution control
+  - Creates temporary allocation object for mirrorPosition() calls
+  - Dynamically imports viem (Hyperliquid) or ethers (Polymarket) for wallet creation
+  - Node.js runtime for crypto operations
+  - Returns execution result with order details
+- app/api/README.md: Created comprehensive API documentation
+  - Detailed endpoint documentation for all three ACP endpoints
+  - Request/response examples for both platforms
+  - Error handling patterns and status codes
+  - ACP offering configuration example
+  - Security notes and integration guidance
+  - cURL examples for each endpoint
+  - Follows pattern from hyperevm-trader project
+**Tests**: Build ✓, Lint ✓ (4 warnings from previous iterations)
+**Learnings**:
+- ACP offering pattern:
+  - Three core endpoints: trader_stats (analytics), copy_signal (notifications), copy_execute (automation)
+  - Edge runtime for read-only endpoints (faster, globally distributed)
+  - Node.js runtime for write endpoints (crypto operations, signing)
+  - Clean JSON API with success/error pattern
+  - Comprehensive documentation in API README.md
+- Next.js API routes pattern:
+  - Export runtime constant: export const runtime = 'edge' | 'nodejs'
+  - Named exports: export async function GET/POST(request: NextRequest)
+  - Use NextRequest for request, NextResponse for responses
+  - Query params: request.nextUrl.searchParams.get('param')
+  - Request body: await request.json()
+  - Return: NextResponse.json({ success, data/error }, { status })
+- Multi-platform API design:
+  - Use 'platform' parameter to switch between Hyperliquid and Polymarket
+  - Return platform-specific data structures but consistent top-level format
+  - Document both response formats in README
+  - Handle platform-specific field names (e.g., totalRoi vs roi, cashPnl vs unrealizedPnl)
+- Dynamic imports in API routes:
+  - Use await import('module') for conditional dependencies
+  - Necessary for viem/accounts (Hyperliquid) vs ethers (Polymarket)
+  - Works in Node.js runtime, not Edge runtime
+  - Import within conditional to avoid loading unused dependencies
+- Module exports pattern:
+  - When module exports individual functions, use: import * as module from 'path'
+  - Access functions: module.functionName()
+  - Avoids "export doesn't exist" errors
+  - Alternative: import { func1, func2 } from 'path' for specific functions
+- Type compatibility:
+  - Polymarket UserPosition uses: cashPnl, realizedPnl (not unrealizedPnl)
+  - Polymarket PredictorMetrics uses: totalRoi (not roi)
+  - Always verify interface field names before using
+  - TypeScript catches these at build time
+- Position signal detection:
+  - Hyperliquid: use userFills filtered by timestamp, group by asset
+  - Calculate avgPrice from fills: sum(size * price) / totalSize
+  - Polymarket: position history not available, return current state + note
+  - TODO: implement position tracking for historical signal detection
+- Execution delay pattern:
+  - await new Promise(resolve => setTimeout(resolve, ms))
+  - Allows configurable delay before copying trades
+  - Useful for avoiding front-running or waiting for price settlement
+- Temporary allocation objects:
+  - Create allocation-like object for API execution without persisting
+  - Allows using existing mirrorPosition() functions
+  - Include id, platform, traderAddress, allocationAmount, status, createdAt, settings
+  - Mark with temp- prefix and timestamp for debugging
+**Next**: Task #14 - Add subscription/payment system
 
 ### 2026-02-09 17:00 - Iteration 12
 **Task**: Task #12 - Implement WebSocket for real-time position updates
@@ -488,8 +573,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 12
-**Tasks Completed**: 12
+**Total Iterations**: 13
+**Tasks Completed**: 13
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

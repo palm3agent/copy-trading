@@ -57,6 +57,107 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 13
+**Discovery**: ACP offering API endpoints for programmatic copy trading
+**Files**: app/api/trader-stats/route.ts, app/api/copy-signal/route.ts, app/api/copy-execute/route.ts, app/api/README.md
+**Notes**:
+- Next.js API routes pattern (App Router):
+  - File location: app/api/[endpoint]/route.ts
+  - Named exports for HTTP methods: export async function GET/POST/PUT/DELETE
+  - Function signature: async function METHOD(request: NextRequest)
+  - Return: NextResponse.json(data, { status })
+  - Runtime selection: export const runtime = 'edge' | 'nodejs'
+  - Edge runtime: fast, globally distributed, limited to web APIs
+  - Node.js runtime: full Node.js APIs, crypto operations, file system
+- Query parameter access:
+  - const searchParams = request.nextUrl.searchParams
+  - searchParams.get('paramName') returns string | null
+  - Always validate required params and return 400 if missing
+  - Use type guards for enums: if (value !== 'option1' && value !== 'option2')
+- Request body parsing:
+  - const body = await request.json()
+  - Destructure with defaults: const { field = defaultValue } = body
+  - Validate all required fields before processing
+  - Return 400 status for validation errors
+- Response pattern:
+  - Success: NextResponse.json({ success: true, ...data }, { status: 200 })
+  - Error: NextResponse.json({ success: false, error: string }, { status: 4xx/5xx })
+  - Consistent shape across all endpoints for easier consumption
+  - Include 'success' boolean for easy error checking by clients
+- Edge runtime limitations:
+  - Cannot use Node.js modules (fs, crypto, etc.)
+  - Cannot use dynamic imports of Node.js modules
+  - Good for: read-only operations, data fetching, fast responses
+  - Use for: /trader-stats, /copy-signal (analytics endpoints)
+- Node.js runtime requirements:
+  - Required for: wallet operations, signing, crypto
+  - Use for: /copy-execute (write endpoint)
+  - Can use dynamic imports: const { Module } = await import('package')
+  - Supports all Node.js APIs
+- Dynamic imports in API routes:
+  - Use await import('module') inside function body
+  - Allows conditional loading based on request data
+  - Example: if (platform === 'hyperliquid') { const { privateKeyToAccount } = await import('viem/accounts'); }
+  - Avoids loading unused dependencies (viem for Polymarket, ethers for Hyperliquid)
+  - Must be in async function (API route handlers are async)
+- Module namespace imports:
+  - When module has many named exports: import * as moduleName from 'path'
+  - Access exports: moduleName.exportName
+  - Useful when you don't know which exports you'll need upfront
+  - Alternative to listing many individual imports
+- Type field name variations across platforms:
+  - Hyperliquid: unrealizedPnl, closedPnl, totalPnl, winRate
+  - Polymarket: cashPnl, realizedPnl, percentPnl, accuracy, totalRoi (not 'roi')
+  - Always check interface definitions before using fields
+  - TypeScript will catch mismatches at build time
+  - Document platform-specific fields in API responses
+- Position signal detection strategies:
+  - Hyperliquid: fetch userFills, filter by timestamp, group by asset
+  - Calculate avgPrice: sum(fill.size * fill.price) / sum(fill.size)
+  - Identify new positions by fills after 'since' timestamp
+  - Polymarket: no historical fill data in API, return current positions
+  - TODO: implement position tracking database for historical signals
+- Execution delay implementation:
+  - await new Promise(resolve => setTimeout(resolve, delayMs))
+  - Allows configurable delay before copying trades
+  - Settings: { delaySeconds: number } → delaySeconds * 1000 for ms
+  - Use case: avoid front-running, wait for price settlement
+- Temporary allocation objects pattern:
+  - API endpoints need allocation-like objects for mirrorPosition() calls
+  - Create adhoc object: { id: `temp-${Date.now()}`, platform, traderAddress, allocationAmount, status: 'active', createdAt: Date.now(), settings: {...} }
+  - Doesn't persist to localStorage (temporary for API execution)
+  - Allows reusing existing mirror functions without refactoring
+  - Mark with 'temp-' prefix for debugging/logging
+- ACP offering structure:
+  - Three endpoint types: analytics (stats), notifications (signals), automation (execute)
+  - Analytics: read-only, fast, Edge runtime, GET requests
+  - Notifications: read-only, time-based queries, Edge runtime, GET requests
+  - Automation: write operations, signing required, Node.js runtime, POST requests
+  - Document all endpoints in README.md with examples
+  - Include: request/response formats, status codes, error handling, cURL examples
+  - Provide ACP configuration JSON for agent integration
+- API documentation pattern:
+  - Create app/api/README.md for comprehensive docs
+  - Include: base URL, endpoint descriptions, parameters table, response examples
+  - Show both success and error responses
+  - Provide cURL examples for each endpoint
+  - Document security considerations (private keys, runtime restrictions)
+  - Link to related specs (PRD.md)
+  - Example ACP offering configuration in JSON format
+- Platform parameter pattern:
+  - Use 'platform' query/body param to switch between Hyperliquid and Polymarket
+  - Validate: if (!platform || (platform !== 'hyperliquid' && platform !== 'polymarket'))
+  - Parallel if/else blocks for platform-specific logic
+  - Return platform in response for client verification
+  - Keep response structure similar but allow platform-specific fields
+- Error handling in API routes:
+  - Wrap in try/catch block at top level
+  - Return 500 status for unexpected errors
+  - Return 400 status for validation errors
+  - Log errors to console: console.error('Context:', error)
+  - Return error message: error instanceof Error ? error.message : 'Generic message'
+  - Never expose sensitive data in error responses
+
 ### 2026-02-09 - Iteration 12
 **Discovery**: WebSocket integration for real-time position updates on Hyperliquid and Polymarket
 **Files**: lib/hyperliquid-websocket.ts, lib/polymarket-websocket.ts
