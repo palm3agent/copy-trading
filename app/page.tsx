@@ -53,6 +53,12 @@ export default function Home() {
           >
             Subscription
           </Link>
+          <Link
+            href="/notifications"
+            className="rounded-lg border border-green-200 bg-green-50 px-6 py-3 text-center font-medium text-green-900 transition-colors hover:bg-green-100 dark:border-green-800 dark:bg-green-900/20 dark:text-green-100 dark:hover:bg-green-900/30"
+          >
+            Notifications
+          </Link>
         </div>
 
         <div className="flex flex-col gap-4 text-sm text-zinc-500 dark:text-zinc-400">

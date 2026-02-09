@@ -9,6 +9,7 @@
 
 import { subscriptionManager } from './subscription';
 import { performanceFees } from './performance-fees';
+import { notifications } from './notifications';
 
 export interface CopyAllocation {
   id: string;
@@ -126,6 +127,19 @@ class CopyAllocationManager {
         // Don't fail allocation creation if performance tracking fails
       }
 
+      // Send notification
+      try {
+        notifications.sendNotification(
+          'copy_started',
+          'Copy Trading Started',
+          `Started copying ${platform === 'hyperliquid' ? 'trader' : 'predictor'} ${traderAddress.slice(0, 6)}...${traderAddress.slice(-4)} with $${allocationAmount.toLocaleString()} allocation`,
+          { platform, traderAddress, allocationAmount }
+        );
+      } catch (notifError) {
+        console.error('Error sending notification:', notifError);
+        // Don't fail allocation creation if notification fails
+      }
+
       return allocation;
     } catch (error) {
       console.error('Error saving allocation to localStorage:', error);
@@ -202,7 +216,22 @@ class CopyAllocationManager {
    * Pause an allocation (stop copying but keep allocation)
    */
   pauseAllocation(id: string): CopyAllocation | null {
-    return this.updateAllocation(id, { status: 'paused' });
+    const result = this.updateAllocation(id, { status: 'paused' });
+
+    if (result) {
+      try {
+        notifications.sendNotification(
+          'copy_stopped',
+          'Copy Trading Paused',
+          `Paused copying ${result.platform === 'hyperliquid' ? 'trader' : 'predictor'} ${result.traderAddress.slice(0, 6)}...${result.traderAddress.slice(-4)}`,
+          { platform: result.platform, traderAddress: result.traderAddress, action: 'paused' }
+        );
+      } catch (notifError) {
+        console.error('Error sending notification:', notifError);
+      }
+    }
+
+    return result;
   }
 
   /**
@@ -216,7 +245,22 @@ class CopyAllocationManager {
    * Stop an allocation permanently
    */
   stopAllocation(id: string): CopyAllocation | null {
-    return this.updateAllocation(id, { status: 'stopped' });
+    const result = this.updateAllocation(id, { status: 'stopped' });
+
+    if (result) {
+      try {
+        notifications.sendNotification(
+          'copy_stopped',
+          'Copy Trading Stopped',
+          `Stopped copying ${result.platform === 'hyperliquid' ? 'trader' : 'predictor'} ${result.traderAddress.slice(0, 6)}...${result.traderAddress.slice(-4)}`,
+          { platform: result.platform, traderAddress: result.traderAddress, action: 'stopped' }
+        );
+      } catch (notifError) {
+        console.error('Error sending notification:', notifError);
+      }
+    }
+
+    return result;
   }
 
   /**

@@ -11,6 +11,7 @@
  */
 
 import type { CopyAllocation } from './copy-allocations';
+import { notifications } from './notifications';
 
 export interface PerformanceFeeConfig {
   feePercentage: number; // 10-20% typically
@@ -236,6 +237,27 @@ class PerformanceFeeManager {
 
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(allPerformance));
+
+      // Send notification if fee was charged
+      if (feeCalc.feeOwed > 0) {
+        try {
+          notifications.sendNotification(
+            'fee_applied',
+            'Performance Fee Applied',
+            `Performance fee of $${feeCalc.feeOwed.toFixed(2)} (${feeCalc.feePercentage}%) applied to ${performance.platform} trader ${performance.traderAddress.slice(0, 6)}...${performance.traderAddress.slice(-4)}`,
+            {
+              allocationId,
+              feeOwed: feeCalc.feeOwed,
+              newProfit: feeCalc.newProfit,
+              platform: performance.platform,
+              traderAddress: performance.traderAddress,
+            }
+          );
+        } catch (notifError) {
+          console.error('Error sending fee notification:', notifError);
+        }
+      }
+
       return performance;
     } catch (error) {
       console.error('Error applying fees in localStorage:', error);
