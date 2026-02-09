@@ -39,7 +39,7 @@
 | 12 | Implement WebSocket for real-time position updates | done | | Live mirroring |
 | 13 | Create ACP offering for copy signals | done | PRD.md#acp-integration | Agent service |
 | 14 | Add subscription/payment system | done | PRD.md#revenue-model | Stripe or crypto |
-| 15 | Build performance fee calculation | in-progress | | Track and charge % of profits |
+| 15 | Build performance fee calculation | done | | Track and charge % of profits |
 
 ### Low Priority / Backlog
 
@@ -60,13 +60,131 @@
 **Iteration**: 15
 **Started**: 2026-02-09 20:30 UTC
 **Working On**: Task 15 - Build performance fee calculation
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 21:15 - Iteration 15
+**Task**: Task #15 - Build performance fee calculation
+**Result**: Completed
+**Changes**:
+- lib/performance-fees.ts: Created performance fee management system with high water mark methodology
+  - PerformanceFeeManager class with singleton pattern (performanceFees export)
+  - Default fee rate: 15% of realized profits only (configurable)
+  - AllocationPerformance interface: allocationId, platform, traderAddress, realizedPnl, unrealizedPnl, totalPnl, highWaterMark, totalFeesCharged, unpaidFees, lastFeeCalculation, roi, winRate, lastUpdated
+  - FeeCalculationResult interface: newProfit, feeOwed, feePercentage, previousHighWaterMark, newHighWaterMark
+  - Core methods: initializePerformance(), updatePnL(), calculateFee(), applyFee(), markFeesPaid(), deletePerformance()
+  - Aggregate methods: getTotalUnpaidFees(), getTotalFeesCharged(), getAggregateStats()
+  - High water mark logic: only charge fees on NEW profits above previous high realized P&L
+  - Prevents charging fees twice on same profits
+  - If current realizedPnl > highWaterMark: charge fee on (realizedPnl - highWaterMark) * feePercentage
+  - Update highWaterMark to max(previousHigh, currentRealized)
+  - If realizedPnl < highWaterMark (drawdown): no fees charged
+  - localStorage persistence for MVP (production would use database)
+- app/fees/page.tsx: Created performance fees dashboard page
+  - Overall performance stats grid: realized P&L, unrealized P&L, total P&L, ROI, unpaid fees
+  - Performance table with per-allocation breakdown
+  - Columns: platform, trader address (linked), realized P&L, high water mark, total fees, unpaid fees, actions
+  - "Apply Fee" button: calculates new fees based on current high water mark, adds to unpaid balance
+  - "Mark Paid" button: records payment amount, reduces unpaid balance
+  - Info box explaining high water mark system
+  - Help section with detailed fee calculation examples
+  - Empty state with CTA to browse traders
+  - Integration with performanceFees manager for all operations
+- components/performance-fees-card.tsx: Created fee display components
+  - PerformanceFeesCard: displays fee owed, fee rate, new profit, high water mark
+  - Conditional styling: orange for fees owed, green for profit
+  - Tooltip explaining high water mark calculation
+  - showDetails prop for expanded view
+  - PerformanceStats component: 5-card grid showing realized/unrealized/total P&L, ROI, unpaid fees
+  - Color coding: green for positive, red for negative, orange for fees
+- lib/copy-allocations.ts: Integrated performance tracking into allocation lifecycle
+  - Import performanceFees manager at top
+  - createAllocation() now calls performanceFees.initializePerformance() after saving
+  - deleteAllocation() now calls performanceFees.deletePerformance() after deleting
+  - Error handling: performance tracking failures don't prevent allocation operations
+- app/page.tsx: Added "Performance Fees" navigation button in orange theme
+- app/settings/page.tsx: Fixed loadSubscription function declaration order for ESLint
+- components/subscription-badge.tsx: Removed unnecessary eslint-disable comment
+- specs/readme.md: Added performance fees system to quick reference table and feature index
+  - Comprehensive keywords for search optimization
+  - Detailed feature description covering all components and functionality
+  - Documented high water mark logic with examples
+**Tests**: Build ✓, Lint ✓ (6 warnings from previous iterations, no errors)
+**Learnings**:
+- High water mark fee calculation:
+  - Industry standard for performance fees (hedge funds, trading platforms)
+  - Only charge fees on NEW profits above previous peak
+  - Formula: newProfit = max(0, currentRealized - highWaterMark)
+  - Fee = newProfit * feePercentage (default 15%)
+  - Update high water mark: max(previousHigh, currentRealized)
+  - Prevents "double dipping" - never charge fees on same profit twice
+- Fee calculation example:
+  - Start: $0 realized, $0 high water mark
+  - Trade 1: +$1000 realized → fee = $1000 * 15% = $150, new HWM = $1000
+  - Trade 2: -$300 realized (now $700 total) → no fee (below HWM), HWM stays $1000
+  - Trade 3: +$500 realized (now $1200 total) → fee = ($1200 - $1000) * 15% = $30, new HWM = $1200
+- Performance tracking data model:
+  - Separate from allocations but linked by allocationId
+  - Track realized vs unrealized P&L separately
+  - realizedPnl: closed positions, locked in profits/losses
+  - unrealizedPnl: open positions, paper profits/losses
+  - totalPnl: realizedPnl + unrealizedPnl for current net position
+  - Only charge fees on realizedPnl (locked in profits)
+- localStorage data structure:
+  - Store array of AllocationPerformance objects
+  - Key: 'performance_tracking'
+  - Separate from allocations ('copy_allocations') for clean separation
+  - Easy to query by allocationId for per-allocation stats
+- Integration pattern with allocations:
+  - Import performance manager in allocations module
+  - Call performance methods in try/catch blocks
+  - Don't fail allocation operations if performance tracking fails
+  - Keeps systems loosely coupled
+- Fee state lifecycle:
+  - Initialize: create AllocationPerformance with all values at 0
+  - Update: call updatePnL() to update realized/unrealized values
+  - Calculate: call calculateFee() to see potential fees (doesn't modify state)
+  - Apply: call applyFee() to lock in fees and update high water mark
+  - Pay: call markFeesPaid() to record payment and reduce unpaid balance
+- Aggregate statistics pattern:
+  - Reduce across all allocations for totals
+  - Calculate averages: sum / count
+  - Filter for profitable: totalPnl > 0
+  - Provides portfolio-level view
+- Fee percentage customization:
+  - Default 15% stored in manager
+  - Can override per-calculation via feePercentage parameter
+  - Could be tier-based in future (Elite 10%, Pro 15%, Free 20%)
+- UI patterns for fees page:
+  - Orange color theme for fees (distinct from green P&L, blue subscription)
+  - "Apply Fee" only shows if newProfit > 0
+  - "Mark Paid" only shows if unpaidFees > 0
+  - Prompt for payment amount on mark paid
+  - Confirmation for destructive actions
+- Component optimization:
+  - Direct calculation instead of useState/useEffect for derived values
+  - calculateFee() is pure function, no side effects
+  - No loading state needed for synchronous calculations
+  - Reduces unnecessary re-renders
+- ESLint react-hooks/set-state-in-effect rule:
+  - Fires when calling setState directly in useEffect body
+  - Solution 1: Move setState to separate function, call from useEffect
+  - Solution 2: Use derived state (calculate from props instead of storing)
+  - Solution 3: Add eslint-disable comment if legitimate use case
+  - For pure calculations, prefer derived state over useEffect
+- Production enhancements needed:
+  - Replace localStorage with database (PostgreSQL/MongoDB)
+  - Integrate actual position data from Hyperliquid/Polymarket
+  - Automatic fee calculation on position close
+  - Payment gateway integration (Stripe/crypto)
+  - Fee notifications and alerts
+  - Tax reporting (IRS Form 1099)
+**Next**: Task #16 - Add predictor stats for Polymarket (or other pending tasks)
 
 ### 2026-02-09 19:45 - Iteration 14
 **Task**: Task #14 - Add subscription/payment system
@@ -695,8 +813,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 14
-**Tasks Completed**: 14
+**Total Iterations**: 15
+**Tasks Completed**: 15
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

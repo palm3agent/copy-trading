@@ -57,6 +57,49 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 15
+**Discovery**: Performance fee calculation with high water mark methodology
+**Files**: lib/performance-fees.ts, app/fees/page.tsx, components/performance-fees-card.tsx
+**Notes**:
+- High water mark (HWM) fee calculation:
+  - Industry standard for hedge funds and trading platforms
+  - Only charge fees on NEW profits above previous peak
+  - Formula: newProfit = Math.max(0, currentRealizedPnl - highWaterMark)
+  - Fee = newProfit * feePercentage (default 15%)
+  - Update HWM: Math.max(previousHigh, currentRealizedPnl)
+  - Prevents double charging on same profits
+- Fee calculation example:
+  - Start: $0 realized, $0 HWM
+  - Trade 1: +$1000 → fee = $1000 * 15% = $150, HWM = $1000
+  - Trade 2: -$300 (total $700) → no fee (below HWM), HWM stays $1000
+  - Trade 3: +$500 (total $1200) → fee = ($1200 - $1000) * 15% = $30, HWM = $1200
+- Realized vs unrealized P&L:
+  - realizedPnl: closed positions (locked in profits/losses)
+  - unrealizedPnl: open positions (paper profits/losses)
+  - totalPnl: realizedPnl + unrealizedPnl
+  - Only charge fees on realizedPnl (not paper profits)
+- Performance tracking lifecycle:
+  - initializePerformance(): create record with 0 values
+  - updatePnL(): update P&L as positions change
+  - calculateFee(): compute potential fees (pure function)
+  - applyFee(): lock in fees, update HWM, add to unpaid
+  - markFeesPaid(): record payment, reduce balance
+- Component optimization - derived state:
+  - For pure calculations, prefer direct computation over useState
+  - `const result = calculate(props)` vs `const [result, setResult] = useState()`
+  - Reduces re-renders and state management complexity
+  - Only use useState for user input or async data
+- ESLint react-hooks/set-state-in-effect:
+  - Don't call setState directly in useEffect body
+  - Solution 1: Move to separate function, call from useEffect
+  - Solution 2: Use derived state (calculate from props)
+  - Solution 3: Add eslint-disable for loading external data
+- Aggregate statistics pattern:
+  - Use reduce() to sum across all records
+  - Calculate averages: total / count
+  - Filter for subsets: records.filter(predicate)
+  - Return comprehensive stats object
+
 ### 2026-02-09 - Iteration 14
 **Discovery**: Subscription/payment system with tier-based feature access
 **Files**: lib/subscription.ts, app/settings/page.tsx, components/subscription-badge.tsx, lib/copy-allocations.ts
