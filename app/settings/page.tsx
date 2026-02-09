@@ -28,7 +28,11 @@ export default function SettingsPage() {
 
   // Load subscription from localStorage on mount
   useEffect(() => {
-    loadSubscription();
+    const sub = subscriptionManager.getSubscription();
+    const tier = subscriptionManager.getTier();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSubscription(sub);
+    setCurrentTier(tier);
   }, []);
 
   const handleUpgrade = (tier: SubscriptionTier) => {
