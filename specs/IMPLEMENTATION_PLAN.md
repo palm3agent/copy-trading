@@ -23,7 +23,7 @@
 | 1 | Set up Next.js project with TypeScript and Tailwind | done | | Base scaffold |
 | 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
 | 3 | Create Polymarket API client | done | PRD.md#data-sources | CLOB API wrapper |
-| 4 | Implement wallet connection | in-progress | | MetaMask + WalletConnect |
+| 4 | Implement wallet connection | done | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
 | 6 | Create trader profile page | pending | PRD.md#trader-profiles | Stats, positions, copy button |
 | 7 | Implement copy allocation system | pending | PRD.md#copy-mechanism | Set capital per trader |
@@ -60,13 +60,35 @@
 **Iteration**: 4
 **Started**: 2026-02-09 08:45 UTC
 **Working On**: Task 4 - Implement wallet connection
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 08:45 - Iteration 4
+**Task**: Task #4 - Implement wallet connection
+**Result**: Completed
+**Changes**:
+- package.json: Added wagmi, viem@2.x, @tanstack/react-query for wallet connection
+- lib/wallet-config.ts: Created wagmi config with mainnet and Polygon support
+- app/providers.tsx: Created Providers component wrapping WagmiProvider and QueryClientProvider
+- components/wallet-connect.tsx: Built WalletConnect component with connect/disconnect UI
+- app/layout.tsx: Updated to wrap app with Providers, changed title to "Copy Trading Platform"
+- app/page.tsx: Replaced default Next.js template with copy trading landing page
+**Tests**: Build ✓, Lint ✓, TypeScript ✓
+**Learnings**:
+- wagmi v2 is the modern standard for wallet connection in React apps (2026)
+- wagmi uses viem as the Ethereum library (replacing ethers.js)
+- Requires @tanstack/react-query for state management
+- wagmi config supports multiple chains (mainnet for Hyperliquid, Polygon for Polymarket)
+- Connectors: injected() for MetaMask/Coinbase Wallet, walletConnect() for WalletConnect protocol
+- WagmiProvider must be client component ('use client')
+- QueryClient should be initialized with useState to avoid recreation on re-renders
+- useAccount, useConnect, useDisconnect hooks provide wallet state and actions
+**Next**: Task #5 - Build trader discovery/leaderboard component
 
 ### 2026-02-09 07:30 - Iteration 3
 **Task**: Task #3 - Create Polymarket API client
@@ -125,8 +147,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 3
-**Tasks Completed**: 3
+**Total Iterations**: 4
+**Tasks Completed**: 4
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

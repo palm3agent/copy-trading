@@ -57,6 +57,21 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 4
+**Discovery**: Modern wallet connection pattern using wagmi v2
+**Files**: lib/wallet-config.ts, app/providers.tsx, components/wallet-connect.tsx
+**Notes**:
+- wagmi v2 is the 2026 standard for Web3 wallet connection in React (replaces older web3-react)
+- Uses viem as Ethereum library instead of ethers.js
+- Requires @tanstack/react-query for internal state management
+- Config pattern: createConfig() with chains, connectors, and transports
+- Support multiple chains in single config: mainnet (Hyperliquid), Polygon (Polymarket)
+- Connectors: injected() for browser wallets, walletConnect() for mobile wallets
+- WagmiProvider must be 'use client' component in Next.js App Router
+- QueryClient should be initialized in useState to prevent re-creation
+- Hooks: useAccount (wallet state), useConnect (connect action), useDisconnect (disconnect)
+- Address display pattern: slice(0,6) + "..." + slice(-4) for readable format
+
 ### 2026-02-09 - Iteration 3
 **Discovery**: Polymarket API architecture and client implementation pattern
 **Files**: lib/polymarket.ts, package.json

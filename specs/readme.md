@@ -17,6 +17,7 @@
 |---------|----------|------|--------|
 | Hyperliquid API | hyperliquid, clearinghouse, positions, fills | PRD.md | `lib/hyperliquid.ts` |
 | Polymarket API | polymarket, clob, gamma, data-api, positions, markets, predictions | PRD.md | `lib/polymarket.ts` |
+| Wallet Connection | wallet, connect, metamask, walletconnect, wagmi, web3 | PRD.md | `lib/wallet-config.ts`, `components/wallet-connect.tsx` |
 
 ---
 
@@ -35,6 +36,13 @@
 **Source**: `lib/polymarket.ts`
 **Status**: Active
 **Description**: Fetches user positions, market data, orderbook/pricing, and calculates predictor metrics from Polymarket prediction markets. Integrates three separate APIs: CLOB (trading), Gamma (market discovery), and Data (user positions)
+
+### Wallet Connection
+**Keywords**: wallet, connect, disconnect, authentication, web3, ethereum, metamask, walletconnect, injected, browser wallet, mobile wallet, wagmi, viem, hooks, useAccount, useConnect, useDisconnect, address, signer, provider, mainnet, polygon, multi-chain
+**Spec**: [PRD.md](../PRD.md#core-features)
+**Source**: `lib/wallet-config.ts`, `app/providers.tsx`, `components/wallet-connect.tsx`
+**Status**: Active
+**Description**: Wallet connection system using wagmi v2 and viem. Supports MetaMask, Coinbase Wallet (injected), and WalletConnect protocol. Configured for Ethereum mainnet (Hyperliquid) and Polygon (Polymarket). Provides React hooks for wallet state management.
 
 ---
 
@@ -64,8 +72,11 @@
 | Styling | Tailwind CSS | ^4 | Via @tailwindcss/postcss |
 | Linting | ESLint | ^9 | Next.js config |
 | Build | Next.js | 16.1.6 | Static + SSR |
+| Wallet | wagmi | ^2 | Wallet connection hooks |
+| Ethereum | viem | ^2 | Ethereum library |
+| State | @tanstack/react-query | latest | Required by wagmi |
 | Hyperliquid SDK | @nktkas/hyperliquid | 0.31.0 | InfoClient, HttpTransport |
-| Polymarket SDK | @polymarket/clob-client | 3.12.0 | ClobClient for orderbook/pricing |
+| Polymarket SDK | @polymarket/clob-client | 5.2.1 | ClobClient for orderbook/pricing |
 
 ---
 
