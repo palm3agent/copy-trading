@@ -57,6 +57,61 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 9
+**Discovery**: Polymarket CLOB API integration for position mirroring
+**Files**: lib/polymarket-mirror.ts
+**Notes**:
+- Polymarket SDK structure:
+  - ClobClient from '@polymarket/clob-client'
+  - Constructor: ClobClient(host, chainId, signer, creds)
+  - Signer: Wallet or JsonRpcSigner from @ethersproject
+  - Chain 137 = Polygon mainnet, 80002 = Polygon Amoy testnet
+- Order creation methods:
+  - createAndPostOrder() for limit orders (GTC, GTD)
+  - createAndPostMarketOrder() for market orders (FOK, FAK)
+  - Returns: { success: boolean, orderID: string, errorMsg: string }
+- UserMarketOrder structure:
+  - tokenID: string (outcome token ID from position.asset)
+  - amount: number (BUY = $$ value, SELL = shares)
+  - side: Side.BUY | Side.SELL
+  - orderType: OrderType.FOK | OrderType.FAK
+  - FOK = Fill or Kill (full execution or cancel)
+  - FAK = Fill and Kill (partial fills allowed, rest canceled)
+- Position mirroring approach:
+  - Get predictor's positions via getUserPositions()
+  - Calculate position value as % of predictor's account
+  - Apply same % to follower's allocation
+  - Convert to shares: mirrorSize = mirrorValue / avgPrice
+  - Place market order (FOK) for immediate execution
+- Position size calculations:
+  - Polymarket positions are in "shares" of outcome tokens
+  - Each share represents one outcome token
+  - Size = Value / AvgPrice to convert USD to shares
+  - Minimum size: 0.01 shares (Polymarket minimum)
+- Closing positions:
+  - Place SELL market order with size in shares
+  - Use FOK to ensure immediate execution
+- Adjusting positions:
+  - Calculate sizeDiff = targetSize - currentSize
+  - If negative, SELL the difference
+  - If positive, BUY the difference
+- Important differences from Hyperliquid:
+  - No asset ID mapping needed (use tokenID directly)
+  - Market orders use amount (not price + size)
+  - BUY amount is in USD value, SELL amount is in shares
+  - No leverage or margin (binary outcome tokens)
+  - Simple order response: { success, orderID, errorMsg }
+- Integration pattern:
+  - Use polymarket client singleton for data fetching
+  - Create new ClobClient instance per follower (needs wallet)
+  - Leverage copyAllocations for settings (same as Hyperliquid)
+- TODOs:
+  - Position tracking to identify which positions were mirrored
+  - Stop loss implementation
+  - Polling or WebSocket for real-time position updates
+  - Position adjustment logic when predictor changes size
+  - Position closing when predictor exits
+
 ### 2026-02-09 - Iteration 8
 **Discovery**: Hyperliquid Exchange API integration for order placement
 **Files**: lib/hyperliquid-mirror.ts

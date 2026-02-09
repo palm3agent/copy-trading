@@ -23,6 +23,7 @@
 | Trader Profile | profile, trader-page, stats, positions, trades, copy-button, allocation | PRD.md | `app/trader/[address]/page.tsx` |
 | Copy Allocation System | allocations, copy-trader, copy-predictor, localStorage, settings, manage, pause, stop | PRD.md | `lib/copy-allocations.ts` |
 | Position Mirroring (Hyperliquid) | mirror, copy, execute, sync-positions, order-placement, proportional-sizing | PRD.md | `lib/hyperliquid-mirror.ts` |
+| Position Mirroring (Polymarket) | mirror, copy, execute, sync-positions, order-placement, proportional-sizing, outcome-tokens | PRD.md | `lib/polymarket-mirror.ts` |
 
 ---
 
@@ -83,6 +84,13 @@
 **Source**: `lib/hyperliquid-mirror.ts`
 **Status**: Active
 **Description**: Position mirroring service for Hyperliquid that executes proportional trades to copy a trader's positions. Core functionality: mirrorPosition() places a single order proportional to trader's position and user's allocation, calculateMirrorSize() computes follower's position size based on trader's account percentage and user's allocation amount, syncPositions() compares trader and follower positions to identify and execute missing positions, startMirroring() initializes continuous mirroring with stop loss monitoring, stopMirroring() halts mirroring and closes positions. Features: proportional sizing (mirrors trader's position as % of their account), max position size enforcement (caps individual positions), asset filtering (copy only whitelisted assets), execution delay (wait N seconds before copying), order placement via Hyperliquid Exchange API using @nktkas/hyperliquid SDK, wallet integration with PrivateKeyAccount from viem/accounts, comprehensive order status handling (resting, filled, error, waiting states). Integration: uses hyperliquid client for position data, leverages copyAllocations manager for user settings and allocation amounts. TODOs: asset name to ID mapping, position adjustment logic, position closing logic, WebSocket for real-time updates, stop loss implementation, position tracking system.
+
+### Position Mirroring (Polymarket)
+**Keywords**: mirror, mirroring, copy-trading, copy-execution, position-sync, sync-positions, order-placement, order-execution, proportional-sizing, calculate-size, mirror-position, start-mirroring, stop-mirroring, clob-api, trade-execution, wallet, signer, polymarket-clob, prediction-markets, outcome-tokens, market-orders, close-position, adjust-position
+**Spec**: [PRD.md](../PRD.md#execution)
+**Source**: `lib/polymarket-mirror.ts`
+**Status**: Active
+**Description**: Position mirroring service for Polymarket that executes proportional trades to copy a predictor's positions in prediction markets. Core functionality: mirrorPosition() places market orders to buy outcome tokens proportional to predictor's position and user's allocation, calculateMirrorSize() computes follower's position size in shares based on predictor's account percentage and user's allocation amount, syncPositions() compares predictor and follower positions to identify and execute missing positions, startMirroring() initializes continuous mirroring with stop loss monitoring, stopMirroring() halts mirroring and closes positions. Features: proportional sizing (mirrors predictor's position as % of their account value), max position size enforcement (caps individual positions), market filtering (copy only whitelisted markets), execution delay (wait N seconds before copying), order placement via Polymarket CLOB API using @polymarket/clob-client SDK with ClobClient, wallet integration with Wallet or JsonRpcSigner from ethers, market order execution (FOK - Fill or Kill for immediate execution), closePosition() to exit specific positions by selling outcome tokens, adjustPosition() to increase or decrease position sizes. Integration: uses polymarket client for position and pricing data, leverages copyAllocations manager for user settings and allocation amounts. Order types: FOK (Fill or Kill - full execution or cancel), FAK (Fill and Kill - partial fills allowed). TODOs: position adjustment logic, position closing tracking, polling/WebSocket for real-time updates, stop loss implementation, position tracking system to map mirrored positions.
 
 ---
 
