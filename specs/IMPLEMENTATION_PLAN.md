@@ -36,7 +36,7 @@
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
 | 11 | Add copy settings (max size, stop loss, filters) | done | PRD.md#copy-mechanism | User preferences |
-| 12 | Implement WebSocket for real-time position updates | in-progress | | Live mirroring |
+| 12 | Implement WebSocket for real-time position updates | done | | Live mirroring |
 | 13 | Create ACP offering for copy signals | pending | PRD.md#acp-integration | Agent service |
 | 14 | Add subscription/payment system | pending | PRD.md#revenue-model | Stripe or crypto |
 | 15 | Build performance fee calculation | pending | | Track and charge % of profits |
@@ -60,9 +60,92 @@
 **Iteration**: 12
 **Started**: 2026-02-09 16:30 UTC
 **Working On**: Task 12 - Implement WebSocket for real-time position updates
-**Status**: In progress
+**Status**: Completed
 
 ---
+
+## Progress Log
+
+> Detailed history of completed iterations.
+
+### 2026-02-09 17:00 - Iteration 12
+**Task**: Task #12 - Implement WebSocket for real-time position updates
+**Result**: Completed
+**Changes**:
+- lib/hyperliquid-websocket.ts: Created WebSocket manager for real-time Hyperliquid mirroring
+  - HyperliquidWebSocketManager class with singleton instance (hyperliquidWebSocket)
+  - Uses @nktkas/hyperliquid SubscriptionClient with WebSocketTransport
+  - Subscribes to user fills via client.userFills({ user: address }, callback)
+  - Auto-reconnect enabled via resubscribe: true on transport
+  - startMirroring() initiates subscription and triggers syncPositions() on each fill
+  - stopMirroring() calls subscription.unsubscribe() and cleans up state
+  - Tracks activeMirrors Map and subscriptions Map for state management
+  - Verifies allocation status is 'active' before each sync operation
+  - Helper methods: getActiveMirrors(), isMirroring(), stopAll()
+- lib/polymarket-websocket.ts: Created polling-based manager for Polymarket
+  - PolymarketWebSocketManager class with singleton instance (polymarketWebSocket)
+  - Uses setInterval() for 30-second polling (Polymarket lacks user position WebSocket)
+  - Dynamically imports @polymarket/real-time-data-client (for future market data use)
+  - startMirroring() creates polling interval and calls syncPositions() every 30s
+  - stopMirroring() calls clearInterval() to stop polling
+  - updatePollingInterval() allows changing poll frequency per predictor
+  - Tracks activeMirrors Map with pollingInterval stored per predictor
+  - Verifies allocation status is 'active' before each poll
+  - Helper methods: getActiveMirrors(), isMirroring(), stopAll()
+- lib/hyperliquid-mirror.ts: Marked startMirroring() as @deprecated
+  - Added deprecation note pointing to hyperliquidWebSocket.startMirroring()
+  - Fixed unused parameter lint warnings with underscore prefix
+- lib/polymarket-mirror.ts: Marked startMirroring() as @deprecated
+  - Added deprecation note pointing to polymarketWebSocket.startMirroring()
+  - Fixed unused parameter lint warnings
+  - Commented out unused variables (currentPrice, followerClient in TODO sections)
+- package.json: Installed @polymarket/real-time-data-client v1.4.0
+- specs/readme.md: Added WebSocket features to lookup table and detailed feature index
+  - Comprehensive keywords for both Hyperliquid and Polymarket WebSocket services
+  - Detailed descriptions of functionality, API patterns, and integration details
+**Tests**: Build ✓, Lint ✓ (4 warnings from existing TODO function params)
+**Learnings**:
+- Hyperliquid WebSocket API (@nktkas/hyperliquid SDK):
+  - Import: SubscriptionClient and WebSocketTransport from '@nktkas/hyperliquid'
+  - Setup: new SubscriptionClient({ transport: new WebSocketTransport({ resubscribe: true }) })
+  - Subscribe pattern: await client.userFills({ user: address }, (data) => { ... })
+  - Returns subscription object with unsubscribe() method
+  - Unsubscribe pattern: await subscription.unsubscribe()
+  - Auto-reconnect: resubscribe: true on WebSocketTransport automatically resubscribes after reconnect
+  - Subscription callback receives fill data on each trade execution
+  - No need to manually track subscription IDs, store the subscription object itself
+- Polymarket real-time data:
+  - User positions: No WebSocket available, must use polling via Data API
+  - Real-time data client: @polymarket/real-time-data-client provides market data (orderbook, prices)
+  - RTDS (Real-Time Data Socket): wss://ws-subscriptions-clob.polymarket.com for market updates
+  - Import: RealTimeDataClient from '@polymarket/real-time-data-client'
+  - Polling pattern: setInterval(() => syncPositions(), 30000) for user positions
+  - NodeJS.Timeout type for storing interval references
+  - clearInterval() to stop polling
+- WebSocket manager pattern:
+  - Singleton export: export const manager = new Manager()
+  - State tracking: Map<address, MirrorInfo> for active mirrors
+  - Subscription storage: Map<address, Subscription> for cleanup
+  - Status verification: check allocation.status === 'active' before each action
+  - Auto-stop: if allocation becomes inactive, call stopMirroring() from callback
+  - Helper methods: getActiveMirrors(), isMirroring(), stopAll()
+- Deprecation pattern:
+  - Use @deprecated JSDoc tag with message
+  - Leave function intact for backward compatibility
+  - Add comment showing new recommended approach
+- Dynamic import pattern for optional dependencies:
+  - const module = await import('package-name')
+  - Access exports: module.ExportName or module.default
+  - Use try/catch to handle missing packages gracefully
+  - Avoid naming variable 'module' (Next.js lint rule)
+- ESLint any type handling:
+  - Create type alias with eslint-disable comment
+  - type Subscription = any; // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  - Use type alias throughout code instead of inline any
+- Unused parameter handling:
+  - Prefix with underscore: _paramName to indicate intentionally unused
+  - Keeps function signature compatible while avoiding lint warnings
+**Next**: Task #13 - Create ACP offering for copy signals
 
 ## Progress Log
 
@@ -405,8 +488,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 11
-**Tasks Completed**: 11
+**Total Iterations**: 12
+**Tasks Completed**: 12
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

@@ -57,6 +57,79 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 12
+**Discovery**: WebSocket integration for real-time position updates on Hyperliquid and Polymarket
+**Files**: lib/hyperliquid-websocket.ts, lib/polymarket-websocket.ts
+**Notes**:
+- Hyperliquid WebSocket API (@nktkas/hyperliquid SDK):
+  - Import pattern: `import { SubscriptionClient, WebSocketTransport } from '@nktkas/hyperliquid'`
+  - Setup: `new SubscriptionClient({ transport: new WebSocketTransport({ resubscribe: true }) })`
+  - Auto-reconnect: `resubscribe: true` on WebSocketTransport automatically reestablishes subscriptions
+  - Subscribe to user fills: `await client.userFills({ user: address }, (data) => { ... })`
+  - Subscription callback receives fill data (trade executions) in real-time
+  - Returns subscription object (not just an ID)
+  - Unsubscribe: `await subscription.unsubscribe()`
+  - Store subscription object in Map for later cleanup
+- Polymarket real-time data limitations:
+  - User positions: NO WebSocket available, must poll via Data API REST endpoint
+  - Real-time data client (@polymarket/real-time-data-client): Only for market data
+  - RTDS provides: orderbook updates, price changes, market data
+  - RTDS does NOT provide: user positions, user fills, user trades
+  - Must use polling pattern: `setInterval(() => syncPositions(), 30000)`
+  - Default poll interval: 30 seconds (balance between latency and API load)
+  - Store NodeJS.Timeout in state: `pollingInterval?: NodeJS.Timeout`
+  - Cleanup: `clearInterval(pollingInterval)` on stop
+- WebSocket manager singleton pattern:
+  - Export instance: `export const wsManager = new Manager()`
+  - Private class: `class Manager { ... }` (not exported)
+  - Consumers import singleton: `import { wsManager } from './module'`
+  - Single WebSocket connection shared across all mirrors
+- State management in WebSocket managers:
+  - activeMirrors: `Map<address, { traderAddress, followerAddress, followerWallet, isActive }>`
+  - subscriptions (Hyperliquid): `Map<address, Subscription>` for unsubscribe calls
+  - pollingIntervals (Polymarket): stored in activeMirrors.pollingInterval
+  - Helper methods: getActiveMirrors(), isMirroring(address), stopAll()
+- Subscription callback pattern:
+  - Async callback: `async (data) => { await syncPositions(...); }`
+  - Verify mirror is still active: check activeMirrors.get(address)?.isActive
+  - Verify allocation is active: `copyAllocations.getAllocationByTrader(platform, address)`
+  - Auto-stop if inactive: `if (status !== 'active') await stopMirroring(address)`
+  - Error handling: try/catch within callback, log but don't throw
+- Dynamic import pattern (Next.js safe):
+  - Use different variable name (NOT 'module'): `const rtDataModule = await import(...)`
+  - Next.js lint rule: @next/next/no-assign-module-variable forbids `module = ...`
+  - Access exports: `rtDataModule.ExportName` or `rtDataModule.default`
+  - Try/catch for graceful fallback: `catch (error) { console.log('Falling back...') }`
+  - Set initialization flag: `this.isInitialized = true` after successful import
+- TypeScript any type handling for SDK types:
+  - Create type alias with eslint comment at top of file
+  - `// eslint-disable-next-line @typescript-eslint/no-explicit-any`
+  - `type Subscription = any;`
+  - Use alias instead of inline any throughout code
+  - Avoids multiple eslint-disable comments
+- Deprecation pattern:
+  - Add JSDoc tag: `@deprecated Use newFunction() instead`
+  - Keep function implementation intact (backward compatibility)
+  - Add helpful comment: `// For new code, use: import { newManager } from './new-module'`
+  - Update calling code gradually, don't force breaking changes
+- Unused parameters in TypeScript:
+  - Prefix with underscore: `_unusedParam: Type`
+  - Indicates "intentionally unused" to human readers
+  - Satisfies @typescript-eslint/no-unused-vars rule
+  - Preserves function signature for compatibility
+- WebSocket vs polling decision:
+  - Use WebSocket when available for instant updates
+  - Fall back to polling when WebSocket unavailable (Polymarket user positions)
+  - Poll interval tradeoffs:
+    - Shorter interval (10s): lower latency, higher API load
+    - Longer interval (60s): lower API load, higher latency
+    - 30 seconds: good balance for non-critical updates
+  - Consider making poll interval configurable per user
+
+## Iteration Learnings
+
+> Add entries as you discover things. Most recent at top.
+
 ### 2026-02-09 - Iteration 11
 **Discovery**: Collapsible advanced settings pattern for modal forms
 **Files**: components/trader-card.tsx, components/predictor-card.tsx, app/trader/[address]/page.tsx
