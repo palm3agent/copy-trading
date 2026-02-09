@@ -29,7 +29,7 @@
 | 7 | Implement copy allocation system | done | PRD.md#copy-mechanism | Set capital per trader |
 | 8 | Build position mirroring logic for Hyperliquid | done | | Real-time copy execution |
 | 9 | Build position mirroring logic for Polymarket | done | | Buy/sell outcome tokens |
-| 10 | Create portfolio dashboard | pending | PRD.md#portfolio-dashboard | Allocations, P&L by trader |
+| 10 | Create portfolio dashboard | in-progress | PRD.md#portfolio-dashboard | Allocations, P&L by trader |
 
 ### Normal Priority
 
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 9
-**Started**: 2026-02-09 13:15 UTC
-**Working On**: Task 9 - Build position mirroring logic for Polymarket
-**Status**: Completed
+**Iteration**: 10
+**Started**: 2026-02-09 14:30 UTC
+**Working On**: Task 10 - Create portfolio dashboard
+**Status**: In progress
 
 ---
 

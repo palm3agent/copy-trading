@@ -29,6 +29,12 @@ export default function Home() {
           >
             Browse Predictors
           </Link>
+          <Link
+            href="/portfolio"
+            className="rounded-lg border border-zinc-200 bg-white px-6 py-3 text-center font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            View Portfolio
+          </Link>
         </div>
 
         <div className="flex flex-col gap-4 text-sm text-zinc-500 dark:text-zinc-400">
