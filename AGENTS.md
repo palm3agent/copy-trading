@@ -57,6 +57,70 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 10
+**Discovery**: Portfolio dashboard pattern with allocation management
+**Files**: app/portfolio/page.tsx
+**Notes**:
+- Portfolio dashboard page structure:
+  - Overview stats cards: 2x2 or 1x4 grid showing key metrics
+  - Detailed table: comprehensive view of all items with actions
+  - Empty state: centered content with CTAs to relevant actions
+  - Info box: highlight beta features or limitations
+- Overview stats pattern:
+  - Grid layout: `grid gap-6 sm:grid-cols-2 lg:grid-cols-4`
+  - Each stat card: label (small text) + value (large bold text)
+  - Color coding: green for positive, red for negative values
+  - Aggregate calculations: filter + reduce pattern
+- Table pattern for management:
+  - Responsive wrapper: `overflow-x-auto` for mobile horizontal scroll
+  - Header row: `border-b` with light background color
+  - Data rows: `hover:bg-zinc-50` for interactivity
+  - Column headers: uppercase, small, medium weight, muted color
+  - Badges for categories: inline-flex rounded-full with color variants
+  - Action buttons: text-only with color-coded hover states
+- Status badge color scheme:
+  - Active: green (bg-green-100 text-green-800)
+  - Paused: yellow (bg-yellow-100 text-yellow-800)
+  - Stopped: red (bg-red-100 text-red-800)
+  - Platform badges: blue for Hyperliquid, purple for Polymarket
+- Allocation management actions:
+  - Pause: temporary halt, reversible with Resume
+  - Resume: reactivate a paused allocation
+  - Stop: permanent halt, cannot be resumed (terminal state)
+  - Delete: remove allocation record entirely
+- Confirmation dialogs for destructive actions:
+  - Use window.confirm() for simple yes/no prompts
+  - Only for stop and delete (pause/resume are non-destructive)
+  - Clear warning message: "This action cannot be undone"
+- State management after actions:
+  - Update local state immediately after manager operations
+  - Use map() to update specific item: `prev.map(a => a.id === id ? {...a, status: 'paused'} : a)`
+  - Use filter() to remove item: `prev.filter(a => a.id !== id)`
+  - Provides instant UI feedback without refetching
+- Empty state pattern:
+  - Centered container with padding
+  - Message explaining the empty state
+  - Multiple CTA buttons for different paths forward
+  - Use grid or flex gap for button spacing
+- TODO placeholder pattern:
+  - Inline comments: `// TODO: Description`
+  - Return placeholder values: 0 for numbers, empty for strings
+  - Clearly indicate what needs implementation
+  - Helps with incremental development
+- Error resilience in data fetching:
+  - Per-item try/catch in Promise.all map
+  - Log errors but return partial data instead of null
+  - Prevents one failed fetch from breaking entire page
+  - User sees available data even if some fetches fail
+- Type compatibility with union types:
+  - API returns string | number for numeric values
+  - Use union type in interface: `accountValue?: string | number`
+  - Allows flexibility without type assertion
+- Link from table cells:
+  - Use Link component with blue color and hover:underline
+  - font-mono for addresses/identifiers
+  - Provides navigation without full button styling
+
 ### 2026-02-09 - Iteration 9
 **Discovery**: Polymarket CLOB API integration for position mirroring
 **Files**: lib/polymarket-mirror.ts
