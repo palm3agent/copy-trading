@@ -57,6 +57,60 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 11
+**Discovery**: Collapsible advanced settings pattern for modal forms
+**Files**: components/trader-card.tsx, components/predictor-card.tsx, app/trader/[address]/page.tsx
+**Notes**:
+- Collapsible settings UI pattern:
+  - Add showAdvanced boolean state
+  - Toggle button above settings section with conditional text
+  - Toggle button text: "▶ Show Advanced Settings" / "▼ Hide Advanced Settings"
+  - Use Unicode triangles (▶ ▼) for visual indicator
+  - Conditional rendering: {showAdvanced && <div>...</div>}
+- Advanced settings section styling:
+  - Container: rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800
+  - Inner layout: space-y-4 for vertical spacing between inputs
+  - Light background (zinc-50) to visually separate from main form
+  - Full dark mode support with dark: prefixes
+- Settings input pattern:
+  - Label: mb-2 block text-sm font-medium
+  - Input: full-width with focus states (focus:border-blue-500 focus:ring-2)
+  - Helper text: mt-1 text-xs text-zinc-500 below input
+  - Helper text content: explain usage + show default value
+- Settings validation pattern:
+  - Initialize settings as empty object: const settings: { key?: type } = {}
+  - Only add setting if value provided and valid
+  - Use conditional checks: if (value) { const parsed = parse(value); if (valid) settings.key = parsed }
+  - Percentage bounds: min=1, max=100 for position size and stop loss
+  - Non-negative integers: min=0 for delay seconds
+- Array parsing from comma-separated input:
+  - Split: value.split(',')
+  - Trim: .map(s => s.trim())
+  - Filter empty: .filter(s => s.length > 0)
+  - Result: clean array of non-empty strings
+- Platform-specific naming:
+  - Hyperliquid: "Asset Filters" with placeholder "BTC, ETH, SOL"
+  - Polymarket: "Market Filters" with placeholder "politics, crypto, sports"
+  - Same underlying field (assetFilters), different labels for user clarity
+- Settings defaults:
+  - maxPositionSize: 100 (allow full position)
+  - delaySeconds: 0 (immediate execution)
+  - stopLoss: empty (no auto-stop)
+  - assetFilters: empty (copy all assets)
+- State reset after action:
+  - Reset all settings to defaults after successful allocation
+  - Prevents settings from persisting across multiple allocations
+  - User must re-enter settings for each new allocation
+- Toggle button styling:
+  - text-sm text-blue-600 hover:text-blue-700 (no border, text-only)
+  - Acts as link-style button, not primary action button
+  - Blue color indicates interactivity
+- Consistency across entry points:
+  - Same settings fields in all three copy modals
+  - Same validation logic in all handlers
+  - Same UI styling in all locations
+  - Ensures predictable UX regardless of entry point
+
 ### 2026-02-09 - Iteration 10
 **Discovery**: Portfolio dashboard pattern with allocation management
 **Files**: app/portfolio/page.tsx

@@ -35,7 +35,7 @@
 
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
-| 11 | Add copy settings (max size, stop loss, filters) | in-progress | PRD.md#copy-mechanism | User preferences |
+| 11 | Add copy settings (max size, stop loss, filters) | done | PRD.md#copy-mechanism | User preferences |
 | 12 | Implement WebSocket for real-time position updates | pending | | Live mirroring |
 | 13 | Create ACP offering for copy signals | pending | PRD.md#acp-integration | Agent service |
 | 14 | Add subscription/payment system | pending | PRD.md#revenue-model | Stripe or crypto |
@@ -60,13 +60,59 @@
 **Iteration**: 11
 **Started**: 2026-02-09 15:45 UTC
 **Working On**: Task 11 - Add copy settings (max size, stop loss, filters)
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 15:45 - Iteration 11
+**Task**: Task #11 - Add copy settings (max size, stop loss, filters)
+**Result**: Completed
+**Changes**:
+- components/trader-card.tsx: Added collapsible advanced settings section to copy modal
+  - Max position size (% of allocation) input with default 100%
+  - Stop loss override (%) input for automatic stop on losses
+  - Asset filters (comma-separated) input to copy only specific assets
+  - Execution delay (seconds) input to wait before copying trades
+  - Settings validation and parsing before creating allocation
+  - Toggle button "Show Advanced Settings" / "Hide Advanced Settings"
+  - Helper text for each setting explaining usage and defaults
+  - All settings are optional - only applied if user provides values
+- components/predictor-card.tsx: Added same advanced settings for Polymarket predictors
+  - Renamed "Asset Filters" label to "Market Filters" for Polymarket context
+  - Same validation, parsing, and UI logic as trader card
+  - Consistent UX across both platforms (Hyperliquid and Polymarket)
+- app/trader/[address]/page.tsx: Added advanced settings to profile page modal
+  - Same settings fields, validation, and state management as card components
+  - Settings reset after successful allocation
+  - Consistent UI across all three copy entry points
+- All modals now pass settings object to copyAllocations.createAllocation()
+- Settings object structure: { maxPositionSize?, stopLossOverride?, assetFilters?, delaySeconds? }
+- Validation ensures: maxPositionSize 1-100%, stopLoss 1-100%, delaySeconds >= 0
+- Asset filters parsed by splitting on comma, trimming whitespace, filtering empty strings
+- Clean collapsible UI to avoid overwhelming users with too many fields upfront
+- Consistent styling: rounded-lg border with bg-zinc-50 background for settings section
+**Tests**: Build ✓, Lint ✓ (5 warnings from previous iterations' TODO functions)
+**Learnings**:
+- Collapsible settings pattern: use showAdvanced state + toggle button
+- Toggle button text: "▶ Show Advanced Settings" / "▼ Hide Advanced Settings"
+- Settings section styling: rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:...
+- Optional settings pattern: only add to settings object if value provided and valid
+- Settings validation: check min/max bounds before adding to settings object
+- Array parsing from comma-separated input: split(',').map(trim).filter(len > 0)
+- parseInt vs parseFloat: use parseInt for whole numbers (delaySeconds), parseFloat for percentages
+- Settings defaults: maxPositionSize=100 (allow full allocation), delaySeconds=0 (immediate)
+- Helper text pattern: mt-1 text-xs text-zinc-500 below each input
+- Helper text content: explain what the setting does + show default value
+- Label specificity: "Max Position Size (% of allocation)" not just "Max Size"
+- Platform-specific naming: "Asset Filters" for Hyperliquid, "Market Filters" for Polymarket
+- Placeholder examples: "BTC, ETH, SOL" for assets, "politics, crypto, sports" for markets
+- State reset pattern: reset all settings to defaults after successful allocation
+- Consistency across entry points: same settings, validation, and UI in all three modals
+**Next**: Task #12 - Implement WebSocket for real-time position updates
 
 ### 2026-02-09 14:30 - Iteration 10
 **Task**: Task #10 - Create portfolio dashboard
@@ -359,8 +405,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 10
-**Tasks Completed**: 10
+**Total Iterations**: 11
+**Tasks Completed**: 11
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 
