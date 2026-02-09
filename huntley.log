@@ -1,0 +1,24 @@
+
+[0;34m╔════════════════════════════════════════════════════════════╗[0m
+[0;34m║[0m           [0;32mRalph Loop - Huntley Methodology[0m                 [0;34m║[0m
+[0;34m╚════════════════════════════════════════════════════════════╝[0m
+
+[1;33mChecking prerequisites...[0m
+[0;32m✓ Prerequisites OK[0m
+
+[0;34mConfiguration:[0m
+  Mode:            unattended
+  Max Iterations:  50
+  Agent:           claude
+  Prompt File:     PROMPT.md
+  Dry Run:         false
+
+[0;31mWARNING: Unattended mode will run autonomously![0m
+[0;31mThis will make changes to your codebase without confirmation.[0m
+[1;33mNon-interactive mode detected, proceeding automatically...[0m
+[0;32mStarting Ralph Loop...[0m
+
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 1 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m
