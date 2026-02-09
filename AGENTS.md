@@ -57,6 +57,119 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 18
+**Discovery**: Multi-channel notification system with localStorage persistence
+**Files**: lib/notifications.ts, app/notifications/page.tsx, components/notification-badge.tsx
+**Notes**:
+- Multi-channel notification architecture:
+  - Separate send methods per channel: sendInAppNotification(), sendEmailNotification(), sendTelegramNotification()
+  - Promise.allSettled() for parallel delivery (failures don't block other channels)
+  - Each notification gets sent to all enabled channels independently
+  - Channel-specific implementations: localStorage, console.log placeholder, webhook POST
+- In-app notification storage pattern:
+  - Store as array in localStorage: key 'notifications'
+  - Use unshift() to add new notifications at beginning (newest first)
+  - Slice to max 50 items: notifications.slice(0, 50) to prevent unbounded growth
+  - FIFO queue: oldest notifications automatically dropped when limit exceeded
+  - Unique ID generation: `notif-${Date.now()}-${Math.random().toString(36).substring(7)}`
+- Notification settings management:
+  - Separate localStorage key: 'notification_settings' (not mixed with notifications)
+  - Default settings object: { enabled: true, channels: ['in-app'], events: [...all] }
+  - Settings interface: enabled, channels[], emailAddress, telegramChatId, webhookUrl, events[]
+  - Update pattern: spread current settings with updates, save to localStorage
+- Telegram webhook integration:
+  - POST JSON payload to webhook URL
+  - Payload structure: { type: 'copy_trading_notification', notification: {...}, chatId }
+  - Webhook URL sources: settings.webhookUrl OR process.env.NEXT_PUBLIC_TELEGRAM_WEBHOOK
+  - Designed for OpenClaw bot or custom Telegram bot
+  - Error handling: try/catch with console.error, no throw
+- Email placeholder implementation:
+  - Log to console in development: console.log('[Email Notification]', { to, subject, body })
+  - TODO comment for production integration (SMTP, SendGrid, Resend, etc.)
+  - Preserves interface for seamless future implementation
+  - No external dependencies until production ready
+- Notification badge polling:
+  - setInterval(callback, 5000) for every-5-second updates
+  - Balances real-time updates with API call frequency
+  - Cleanup: return () => clearInterval(interval) from useEffect
+  - Updates unread count in badge without full page reload
+- Unread count display logic:
+  - Filter notifications: notifications.filter(n => !n.read).length
+  - Display badge only when count > 0
+  - Show "9+" for counts >= 10 (prevents badge overflow)
+  - Absolute positioning: absolute -right-1 -top-1 for top-right bubble
+- Relative timestamp formatting:
+  - Calculate diff: now - timestamp in milliseconds
+  - < 60000ms (1 min): "Just now"
+  - < 3600000ms (1 hour): Math.floor(diff / 60000) + "m ago"
+  - < 86400000ms (24 hours): Math.floor(diff / 3600000) + "h ago"
+  - >= 24 hours: toLocaleDateString() + toLocaleTimeString()
+  - Recalculated on each render for accuracy
+- Event type filtering:
+  - NotificationEventType union: 'copy_started' | 'copy_stopped' | ...
+  - Settings.events array contains enabled event types
+  - Check before sending: if (!settings.events.includes(type)) return;
+  - Allows users to disable specific notification categories
+- Channel filtering:
+  - Settings.channels array contains enabled channels: 'email' | 'telegram' | 'in-app'
+  - Map over channels: settings.channels.map(channel => sendToChannel(channel, notif))
+  - Empty array = no notifications sent
+  - Each channel independently enabled/disabled
+- Notification metadata pattern:
+  - Optional metadata parameter: Record<string, unknown>
+  - Store extra context: platform, traderAddress, allocationAmount, feeOwed, etc.
+  - Not displayed in basic notification list (could be used for filtering/details)
+  - Flexible structure for future enhancements
+- Integration with existing systems:
+  - Import notifications manager: import { notifications } from '@/lib/notifications'
+  - Call in try/catch: prevents notification failures from breaking core operations
+  - Log errors but don't throw: console.error('Error sending notification:', error)
+  - Non-blocking: allocation/fee operations succeed even if notifications fail
+- Notification icon mapping:
+  - Use emoji for visual distinction: 🎯, ⏹️, 📊, ✅, ⚠️, 💰, 🚫
+  - Switch statement in getNotificationIcon(type)
+  - Displayed as 2xl text size for prominence
+  - Default fallback: 🔔 for unknown types
+- Collapsible settings panel:
+  - showSettings boolean state
+  - Toggle button with conditional text: "Show Settings" / "Hide Settings"
+  - Conditional rendering: {showSettings && <SettingsPanel />}
+  - Saves vertical space, reduces initial visual complexity
+- Checkbox array state management:
+  - Check if item in array: array.includes(item)
+  - Add item: [...array, item]
+  - Remove item: array.filter(i => i !== item)
+  - Maintains immutability for React state updates
+- Notification list styling:
+  - Unread: border-blue-200 bg-blue-50 (highlighted)
+  - Read: border-zinc-200 bg-white (neutral)
+  - Dark mode variants: dark:border-blue-900 dark:bg-blue-900/20
+  - Per-notification actions: text-only buttons for Mark Read and Delete
+- Empty state pattern:
+  - Centered container: p-12 text-center
+  - Two-line message: heading + subtext
+  - Helpful context: "You'll see alerts here when..."
+  - No CTA needed (notifications appear automatically)
+- ESLint react-hooks/set-state-in-effect:
+  - Rule: avoid calling setState directly in useEffect body
+  - Exception: loading initial state from external source (localStorage, API)
+  - Solution: add eslint-disable-next-line comment
+  - Only on initial load, NOT on interval callbacks (those are async callbacks, not direct calls)
+- Navigation color theme additions:
+  - Green theme for Notifications: border-green-200 bg-green-50 text-green-900
+  - Distinct from: blue (subscription), orange (fees), purple (compare)
+  - Color choice: green = success/active/alerts (common UX pattern)
+- LocalStorage separation pattern:
+  - Separate keys for separate concerns: 'notifications' vs 'notification_settings'
+  - Prevents coupling, allows independent clearing
+  - Settings persist even when notifications cleared
+  - Cleaner data model
+- Notification delivery guarantees:
+  - No delivery guarantee (localStorage can fail, webhooks can timeout)
+  - Best-effort delivery to enabled channels
+  - Errors logged but not surfaced to user
+  - Production would need retry queue for reliability
+
 ### 2026-02-09 - Iteration 17
 **Discovery**: Trader comparison view with side-by-side metrics analysis
 **Files**: app/compare/page.tsx
