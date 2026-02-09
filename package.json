@@ -11,9 +11,12 @@
   "dependencies": {
     "@nktkas/hyperliquid": "^0.31.0",
     "@polymarket/clob-client": "^5.2.1",
+    "@tanstack/react-query": "^5.90.20",
     "next": "16.1.6",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "viem": "^2.45.2",
+    "wagmi": "^3.4.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

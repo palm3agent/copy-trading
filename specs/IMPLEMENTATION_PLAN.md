@@ -23,7 +23,7 @@
 | 1 | Set up Next.js project with TypeScript and Tailwind | done | | Base scaffold |
 | 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
 | 3 | Create Polymarket API client | done | PRD.md#data-sources | CLOB API wrapper |
-| 4 | Implement wallet connection | pending | | MetaMask + WalletConnect |
+| 4 | Implement wallet connection | in-progress | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
 | 6 | Create trader profile page | pending | PRD.md#trader-profiles | Stats, positions, copy button |
 | 7 | Implement copy allocation system | pending | PRD.md#copy-mechanism | Set capital per trader |
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 3
-**Started**: 2026-02-09 07:30 UTC
-**Working On**: Task 3 - Create Polymarket API client
-**Status**: Completed
+**Iteration**: 4
+**Started**: 2026-02-09 08:45 UTC
+**Working On**: Task 4 - Implement wallet connection
+**Status**: In progress
 
 ---
 
