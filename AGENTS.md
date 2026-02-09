@@ -57,6 +57,54 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 8
+**Discovery**: Hyperliquid Exchange API integration for order placement
+**Files**: lib/hyperliquid-mirror.ts
+**Notes**:
+- Hyperliquid SDK structure:
+  - Exchange API: import from '@nktkas/hyperliquid/api/exchange'
+  - Available functions: order, modify, cancel, batchModify, etc.
+  - Separate from Info API (which we use for data fetching)
+- order() function signature pattern:
+  - First param (config): { transport, wallet }
+  - Second param (params): { orders: [...] }
+  - Third param (opts): optional { signal, vaultAddress, expiresAfter }
+- Transport setup: `const transport = new HttpTransport({ isTestnet: false })`
+- Wallet parameter: Must be PrivateKeyAccount from 'viem/accounts'
+  - Import: `import type { PrivateKeyAccount } from 'viem/accounts'`
+  - Create from private key: `privateKeyToAccount('0x...')` from viem/accounts
+  - NOT a plain hex string or Hex type
+- Order parameters use compact field names:
+  - a: asset ID (number) - NOT the coin name, needs mapping
+  - b: isBuy (boolean) - true for long, false for short
+  - p: price (string or number) - limit price
+  - s: size (string or number) - position size in base units
+  - r: reduceOnly (boolean) - whether order only reduces position
+  - t: orderType object - { limit: { tif: 'Gtc' | 'Ioc' | 'Alo' } } or { trigger: {...} }
+  - c: cloid (optional) - client order ID
+- Order response structure:
+  - Type: { status: 'ok', response: { type: 'order', data: { statuses: [...] } } }
+  - Each status in array corresponds to an order in the request
+  - Status variants:
+    - Object: { resting: { oid, cloid } } - order placed, waiting to fill
+    - Object: { filled: { totalSz, avgPx, oid, cloid } } - order filled immediately
+    - Object: { error: string } - order failed with error message
+    - String: "waitingForFill" or "waitingForTrigger" - order pending
+- TypeScript narrowing pattern for union types:
+  - Check typeof first: `if (typeof status === 'string')`
+  - Then use 'in' operator: `if ('resting' in status)`
+  - Use type assertions when needed: `(status as { error: string }).error`
+- Proportional position sizing calculation:
+  - Get trader's position value: size * entryPrice
+  - Calculate % of trader's account: positionValue / traderAccountValue
+  - Apply to follower's allocation: followerAllocation * positionPercent
+  - Enforce max limit: Math.min(calculatedValue, allocation * maxPositionSize%)
+- Asset ID mapping challenge:
+  - Hyperliquid uses numeric asset IDs (0, 1, 2, etc.)
+  - Position data has coin names ("BTC", "ETH", etc.)
+  - Need to fetch asset metadata to map names to IDs
+  - Left as TODO: implement getAssetId(coinName) function
+
 ### 2026-02-09 - Iteration 7
 **Discovery**: Copy allocation system with localStorage persistence
 **Files**: lib/copy-allocations.ts, app/trader/[address]/page.tsx, components/trader-card.tsx, components/predictor-card.tsx

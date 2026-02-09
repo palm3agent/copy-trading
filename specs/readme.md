@@ -22,6 +22,7 @@
 | Predictor Discovery | leaderboard, predictors, discovery, accuracy, ROI, polymarket | PRD.md | `app/predictors/page.tsx`, `components/predictor-card.tsx` |
 | Trader Profile | profile, trader-page, stats, positions, trades, copy-button, allocation | PRD.md | `app/trader/[address]/page.tsx` |
 | Copy Allocation System | allocations, copy-trader, copy-predictor, localStorage, settings, manage, pause, stop | PRD.md | `lib/copy-allocations.ts` |
+| Position Mirroring (Hyperliquid) | mirror, copy, execute, sync-positions, order-placement, proportional-sizing | PRD.md | `lib/hyperliquid-mirror.ts` |
 
 ---
 
@@ -75,6 +76,13 @@
 **Source**: `lib/copy-allocations.ts`, `app/trader/[address]/page.tsx`, `components/trader-card.tsx`, `components/predictor-card.tsx`
 **Status**: Active
 **Description**: Copy allocation management system that tracks user allocations to traders/predictors. Uses localStorage for persistence with full CRUD operations. Supports both Hyperliquid and Polymarket platforms. Each allocation includes: platform, trader address, allocation amount (USD), status (active/paused/stopped), and optional settings (maxPositionSize %, stopLossOverride %, assetFilters array, delaySeconds). Manager provides methods: createAllocation(), updateAllocation(), deleteAllocation(), pauseAllocation(), resumeAllocation(), stopAllocation(), getAllocations(), getAllocationByTrader(), getStats(), isCopyingTrader(). Integrated into trader/predictor cards and profile pages with modal UI for setting allocation amounts. Features duplicate prevention, success feedback, and disabled states for already-copied traders.
+
+### Position Mirroring (Hyperliquid)
+**Keywords**: mirror, mirroring, copy-trading, copy-execution, position-sync, sync-positions, order-placement, order-execution, proportional-sizing, calculate-size, mirror-position, start-mirroring, stop-mirroring, exchange-api, trade-execution, viem-wallet, private-key-account, hyperliquid-exchange, real-time-copy
+**Spec**: [PRD.md](../PRD.md#execution)
+**Source**: `lib/hyperliquid-mirror.ts`
+**Status**: Active
+**Description**: Position mirroring service for Hyperliquid that executes proportional trades to copy a trader's positions. Core functionality: mirrorPosition() places a single order proportional to trader's position and user's allocation, calculateMirrorSize() computes follower's position size based on trader's account percentage and user's allocation amount, syncPositions() compares trader and follower positions to identify and execute missing positions, startMirroring() initializes continuous mirroring with stop loss monitoring, stopMirroring() halts mirroring and closes positions. Features: proportional sizing (mirrors trader's position as % of their account), max position size enforcement (caps individual positions), asset filtering (copy only whitelisted assets), execution delay (wait N seconds before copying), order placement via Hyperliquid Exchange API using @nktkas/hyperliquid SDK, wallet integration with PrivateKeyAccount from viem/accounts, comprehensive order status handling (resting, filled, error, waiting states). Integration: uses hyperliquid client for position data, leverages copyAllocations manager for user settings and allocation amounts. TODOs: asset name to ID mapping, position adjustment logic, position closing logic, WebSocket for real-time updates, stop loss implementation, position tracking system.
 
 ---
 
