@@ -489,3 +489,151 @@ Perfect! Now let me output the iteration summary:
 [0;34m═══════════════════════════════════════════════════════════[0m
 [0;32mIteration 11 of 50[0m
 [0;34m═══════════════════════════════════════════════════════════[0m
+Excellent! Now let me output the iteration complete message:
+
+---
+
+## ITERATION COMPLETE
+
+**Task**: Task #12 - Implement WebSocket for real-time position updates
+
+**Status**: Completed
+
+**Summary**:
+
+Successfully implemented real-time position update system for both Hyperliquid and Polymarket platforms:
+
+### Hyperliquid (True WebSocket)
+- Created `HyperliquidWebSocketManager` class with WebSocket subscription to user fills
+- Uses `@nktkas/hyperliquid` SDK's SubscriptionClient and WebSocketTransport
+- Subscribes to trader's trade executions via `client.userFills()`
+- Triggers position sync immediately when trader executes a trade
+- Auto-reconnect enabled for resilient connections
+- Singleton export: `hyperliquidWebSocket`
+
+### Polymarket (Polling-based)
+- Created `PolymarketWebSocketManager` class with 30-second polling
+- Polymarket doesn't offer WebSocket for user positions, so polling is necessary
+- Installed `@polymarket/real-time-data-client` (for future market data use)
+- Uses `setInterval()` to check for position changes every 30 seconds
+- Configurable polling interval per predictor
+- Singleton export: `polymarketWebSocket`
+
+### Integration
+- Both managers verify allocation is `active` before syncing
+- Auto-stop mirroring if allocation becomes inactive
+- Clean state management with Map-based tracking
+- Proper cleanup on unsubscribe/stop
+
+### Code Quality
+- Build: ✅ Successful
+- Lint: ✅ Passing (4 warnings from existing TODO functions)
+- TypeScript: ✅ All types correct
+- Documentation: ✅ Updated specs/readme.md and AGENTS.md
+
+**Next**: Task #13 - Create ACP offering for copy signals
+
+---
+
+**Sources:**
+- [Hyperliquid WebSocket Docs](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket)
+- [@nktkas/hyperliquid GitHub](https://github.com/nktkas/hyperliquid)
+- [Polymarket Real-Time Data Socket](https://docs.polymarket.com/developers/RTDS/RTDS-overview)
+- [@polymarket/real-time-data-client npm](https://www.npmjs.com/package/@polymarket/real-time-data-client)
+- [Hyperliquid Subscriptions](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions)
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 12 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m
+Perfect! All state files updated and committed. Now let me output the iteration summary:
+
+---
+
+## ITERATION COMPLETE
+
+**Task**: Task #13 - Create ACP offering for copy signals
+
+**Status**: Completed
+
+**Changes**:
+- ✅ Created 3 ACP-compatible API endpoints:
+  - `GET /api/trader-stats` - Comprehensive trader/predictor statistics
+  - `GET /api/copy-signal` - Recent position changes for copy opportunities  
+  - `POST /api/copy-execute` - Execute copy trades programmatically
+- ✅ Created comprehensive API documentation in `app/api/README.md`
+- ✅ All endpoints support both Hyperliquid and Polymarket platforms
+- ✅ Edge runtime for analytics endpoints (fast global responses)
+- ✅ Node.js runtime for execution endpoint (crypto operations)
+- ✅ Build passed ✓
+- ✅ Lint passed ✓ (4 warnings from previous iterations)
+- ✅ Committed with descriptive messages
+- ✅ Updated all state files (IMPLEMENTATION_PLAN.md, readme.md, AGENTS.md)
+
+**Next**: Task #14 - Add subscription/payment system
+
+The copy trading platform now has a complete ACP offering that allows AI agents and external integrations to:
+1. Query trader statistics and performance metrics
+2. Receive signals when traders open new positions
+3. Automatically execute copy trades with configurable settings
+
+This enables B2B revenue through agent-to-agent trading signals and automated copy execution.
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 13 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m
+Excellent! Now let me output the completion message:
+
+---
+
+## ITERATION COMPLETE
+
+**Task**: Task #14 - Add subscription/payment system  
+**Status**: Completed  
+**Next**: Task #15 - Build performance fee calculation
+
+### What Was Done
+
+✅ **Subscription Management System** (`lib/subscription.ts`)
+- Created three-tier subscription system: Free (1 copy slot), Pro (10 slots, $29/mo), Elite (unlimited, $99/mo)
+- SubscriptionManager with localStorage persistence
+- Feature access controls: `canCreateAllocation()`, `hasApiAccess()`, `hasAlerts()`
+- Payment tracking for both Stripe and USDC on Base
+
+✅ **Settings Page** (`app/settings/page.tsx`)
+- Current plan display with status, days remaining, and feature list
+- Tier comparison cards with upgrade buttons
+- Payment modal with Stripe/USDC selection
+- Simulated payment flow (2s processing + success confirmation)
+- Cancel/reactivate subscription controls
+
+✅ **Subscription Badge** (`components/subscription-badge.tsx`)
+- Compact tier display with color coding (grey/blue/purple)
+- Shows remaining copy slots
+- Clickable link to /settings
+
+✅ **Copy Allocation Integration** (`lib/copy-allocations.ts`)
+- Enforces tier limits before creating allocations
+- Throws helpful error message with upgrade suggestion
+- Added `getRemainingSlots()` method
+
+✅ **Navigation Updates**
+- Added subscription button to homepage
+- Integrated SubscriptionBadge into trader leaderboard header
+- Settings page accessible from multiple entry points
+
+✅ **Documentation**
+- Updated `specs/readme.md` with comprehensive subscription feature description
+- Updated `AGENTS.md` with subscription system patterns and learnings
+- Updated `specs/IMPLEMENTATION_PLAN.md` with progress log and statistics
+
+### Build & Tests
+- ✅ Build: Successful
+- ✅ Lint: Passed (6 warnings from previous iterations, no errors)
+- ✅ TypeScript: All types correct
+
+### Next Task
+Task #15 - Build performance fee calculation (tracking and charging % of profits)
+
+[0;34m═══════════════════════════════════════════════════════════[0m
+[0;32mIteration 14 of 50[0m
+[0;34m═══════════════════════════════════════════════════════════[0m

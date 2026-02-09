@@ -36,6 +36,12 @@ export default function Home() {
             View Portfolio
           </Link>
           <Link
+            href="/fees"
+            className="rounded-lg border border-orange-200 bg-orange-50 px-6 py-3 text-center font-medium text-orange-900 transition-colors hover:bg-orange-100 dark:border-orange-800 dark:bg-orange-900/20 dark:text-orange-100 dark:hover:bg-orange-900/30"
+          >
+            Performance Fees
+          </Link>
+          <Link
             href="/settings"
             className="rounded-lg border border-blue-200 bg-blue-50 px-6 py-3 text-center font-medium text-blue-900 transition-colors hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-100 dark:hover:bg-blue-900/30"
           >

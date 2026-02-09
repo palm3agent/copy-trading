@@ -8,6 +8,7 @@
  */
 
 import { subscriptionManager } from './subscription';
+import { performanceFees } from './performance-fees';
 
 export interface CopyAllocation {
   id: string;
@@ -116,6 +117,15 @@ class CopyAllocationManager {
 
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(allocations));
+
+      // Initialize performance tracking for this allocation
+      try {
+        performanceFees.initializePerformance(allocation);
+      } catch (perfError) {
+        console.error('Error initializing performance tracking:', perfError);
+        // Don't fail allocation creation if performance tracking fails
+      }
+
       return allocation;
     } catch (error) {
       console.error('Error saving allocation to localStorage:', error);
@@ -172,6 +182,15 @@ class CopyAllocationManager {
 
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(filtered));
+
+      // Also delete associated performance tracking
+      try {
+        performanceFees.deletePerformance(id);
+      } catch (perfError) {
+        console.error('Error deleting performance data:', perfError);
+        // Don't fail allocation deletion if performance deletion fails
+      }
+
       return true;
     } catch (error) {
       console.error('Error deleting allocation from localStorage:', error);

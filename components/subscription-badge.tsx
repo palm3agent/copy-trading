@@ -25,7 +25,6 @@ export function SubscriptionBadge() {
       try {
         const allocations = JSON.parse(localStorage.getItem('copy_allocations') || '[]');
         const activeCount = allocations.filter((a: { status: string }) => a.status === 'active').length;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setRemainingSlots(subscriptionManager.getRemainingSlots(activeCount));
       } catch (error) {
         console.error('Error loading allocations:', error);

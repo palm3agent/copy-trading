@@ -39,7 +39,7 @@
 | 12 | Implement WebSocket for real-time position updates | done | | Live mirroring |
 | 13 | Create ACP offering for copy signals | done | PRD.md#acp-integration | Agent service |
 | 14 | Add subscription/payment system | done | PRD.md#revenue-model | Stripe or crypto |
-| 15 | Build performance fee calculation | pending | | Track and charge % of profits |
+| 15 | Build performance fee calculation | in-progress | | Track and charge % of profits |
 
 ### Low Priority / Backlog
 
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 14
-**Started**: 2026-02-09 19:00 UTC
-**Working On**: Task 14 - Add subscription/payment system
-**Status**: Completed
+**Iteration**: 15
+**Started**: 2026-02-09 20:30 UTC
+**Working On**: Task 15 - Build performance fee calculation
+**Status**: In progress
 
 ---
 

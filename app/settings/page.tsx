@@ -19,22 +19,17 @@ export default function SettingsPage() {
   const [processingPayment, setProcessingPayment] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
 
-  // Load subscription from localStorage on mount
-  useEffect(() => {
-    const sub = subscriptionManager.getSubscription();
-    const tier = subscriptionManager.getTier();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSubscription(sub);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCurrentTier(tier);
-  }, []);
-
   const loadSubscription = () => {
     const sub = subscriptionManager.getSubscription();
     const tier = subscriptionManager.getTier();
     setSubscription(sub);
     setCurrentTier(tier);
   };
+
+  // Load subscription from localStorage on mount
+  useEffect(() => {
+    loadSubscription();
+  }, [loadSubscription]);
 
   const handleUpgrade = (tier: SubscriptionTier) => {
     setSelectedTier(tier);
