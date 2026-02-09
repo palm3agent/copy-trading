@@ -30,6 +30,12 @@ export default function Home() {
             Browse Predictors
           </Link>
           <Link
+            href="/compare"
+            className="rounded-lg border border-purple-200 bg-purple-50 px-6 py-3 text-center font-medium text-purple-900 transition-colors hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-900/20 dark:text-purple-100 dark:hover:bg-purple-900/30"
+          >
+            Compare
+          </Link>
+          <Link
             href="/portfolio"
             className="rounded-lg border border-zinc-200 bg-white px-6 py-3 text-center font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
           >

@@ -141,6 +141,12 @@ export default function PortfolioPage() {
                 Predictors
               </Link>
               <Link
+                href="/compare"
+                className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                Compare
+              </Link>
+              <Link
                 href="/portfolio"
                 className="text-sm font-medium text-blue-600 dark:text-blue-400"
               >

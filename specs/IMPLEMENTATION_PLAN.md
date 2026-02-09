@@ -46,7 +46,7 @@
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
 | 16 | Add predictor stats for Polymarket | done | | Accuracy, ROI rankings |
-| 17 | Implement trader comparison view | pending | | Side-by-side stats |
+| 17 | Implement trader comparison view | in-progress | | Side-by-side stats |
 | 18 | Add email/telegram notifications | pending | | Alerts on copies |
 | 19 | Create docs/README | pending | | Usage documentation |
 | 20 | Deploy to Vercel | pending | | Production deployment |
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 16
-**Started**: 2026-02-09 21:45 UTC
-**Working On**: Task 16 - Add predictor stats for Polymarket (verification)
-**Status**: Completed (already implemented in Iteration 5)
+**Iteration**: 17
+**Started**: 2026-02-09 22:00 UTC
+**Working On**: Task 17 - Implement trader comparison view
+**Status**: In progress
 
 ---
 
