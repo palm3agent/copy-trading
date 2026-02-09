@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { hyperliquid } from '@/lib/hyperliquid';
 import type { Position, UserFill } from '@/lib/hyperliquid';
+import { copyAllocations } from '@/lib/copy-allocations';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
@@ -28,6 +29,8 @@ export default function TraderProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [copyAmount, setCopyAmount] = useState('');
   const [showCopyModal, setShowCopyModal] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
+  const [copySuccess, setCopySuccess] = useState(false);
 
   useEffect(() => {
     async function fetchTraderProfile() {
@@ -54,6 +57,9 @@ export default function TraderProfilePage() {
           positions: stats.positions,
           recentFills: stats.recentFills,
         });
+
+        // Check if already copying this trader
+        setIsCopying(copyAllocations.isCopyingTrader('hyperliquid', address));
       } catch (err) {
         console.error('Error fetching trader profile:', err);
         setError('Failed to load trader profile. Please try again later.');
@@ -83,10 +89,29 @@ export default function TraderProfilePage() {
   };
 
   const handleConfirmCopy = () => {
-    // TODO: Implement copy trader logic
-    console.log(`Copy trader ${address} with ${copyAmount} USD`);
-    setShowCopyModal(false);
-    setCopyAmount('');
+    try {
+      const amount = parseFloat(copyAmount);
+      if (amount <= 0) {
+        return;
+      }
+
+      // Create allocation
+      copyAllocations.createAllocation('hyperliquid', address, amount);
+
+      // Update UI state
+      setIsCopying(true);
+      setCopySuccess(true);
+      setShowCopyModal(false);
+      setCopyAmount('');
+
+      // Show success message briefly
+      setTimeout(() => {
+        setCopySuccess(false);
+      }, 3000);
+    } catch (err) {
+      console.error('Error creating allocation:', err);
+      alert('Failed to create allocation. You may already be copying this trader.');
+    }
   };
 
   if (loading) {
@@ -151,12 +176,20 @@ export default function TraderProfilePage() {
               {address}
             </p>
           </div>
-          <button
-            onClick={handleCopyTrader}
-            className="rounded-lg bg-blue-600 px-6 py-3 text-lg font-medium text-white transition-colors hover:bg-blue-700"
-          >
-            Copy This Trader
-          </button>
+          <div className="flex flex-col gap-2">
+            <button
+              onClick={handleCopyTrader}
+              disabled={isCopying}
+              className="rounded-lg bg-blue-600 px-6 py-3 text-lg font-medium text-white transition-colors hover:bg-blue-700 disabled:bg-zinc-400 disabled:cursor-not-allowed dark:disabled:bg-zinc-600"
+            >
+              {isCopying ? 'Already Copying' : 'Copy This Trader'}
+            </button>
+            {copySuccess && (
+              <p className="text-sm text-green-600 dark:text-green-400">
+                ✓ Successfully allocated to copy this trader!
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Performance Stats */}
