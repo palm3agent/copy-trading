@@ -21,7 +21,7 @@
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
 | 1 | Set up Next.js project with TypeScript and Tailwind | done | | Base scaffold |
-| 2 | Create Hyperliquid API client for user positions | in-progress | PRD.md#data-sources | clearinghouseState, userFills |
+| 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
 | 3 | Create Polymarket API client | pending | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | pending | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
@@ -60,13 +60,29 @@
 **Iteration**: 2
 **Started**: 2026-02-09 06:15 UTC
 **Working On**: Task 2 - Create Hyperliquid API client for user positions
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 06:15 - Iteration 2
+**Task**: Task #2 - Create Hyperliquid API client for user positions
+**Result**: Completed
+**Changes**:
+- package.json: Added @nktkas/hyperliquid SDK v0.31.0
+- lib/hyperliquid.ts: Created HyperliquidClient class with full API wrapper
+- Implemented getClearinghouseState(), getUserFills(), getTraderStats()
+- Implemented getUserPositions(), getAccountValue(), calculateTraderMetrics()
+**Tests**: Build ✓, Lint ✓, TypeScript ✓
+**Learnings**:
+- @nktkas/hyperliquid SDK provides InfoClient and HttpTransport
+- API responses wrap positions in { type: "oneWay", position: {...} }
+- Can extract SDK types using Awaited<ReturnType<>> pattern
+- SDK handles both mainnet and testnet via isTestnet option
+**Next**: Task #3 - Create Polymarket API client
 
 ### 2026-02-09 05:58 - Iteration 1
 **Task**: Task #1 - Set up Next.js project with TypeScript and Tailwind
@@ -88,8 +104,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 1
-**Tasks Completed**: 1
+**Total Iterations**: 2
+**Tasks Completed**: 2
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

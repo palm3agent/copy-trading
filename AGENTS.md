@@ -16,6 +16,7 @@
 ```
 copy-trading/
 ├── app/              # Next.js app directory (routes, layouts, pages)
+├── lib/              # Shared libraries and API clients
 ├── public/           # Static assets
 ├── specs/            # Project specifications and plans
 ├── scripts/          # Build/deployment scripts
@@ -55,6 +56,17 @@ npm run lint
 ## Iteration Learnings
 
 > Add entries as you discover things. Most recent at top.
+
+### 2026-02-09 - Iteration 2
+**Discovery**: Hyperliquid SDK type extraction and API client pattern
+**Files**: lib/hyperliquid.ts, package.json
+**Notes**:
+- @nktkas/hyperliquid SDK exports InfoClient and HttpTransport, not a single Hyperliquid class
+- Use `Awaited<ReturnType<InfoClient['methodName']>>` to extract SDK response types
+- API responses wrap positions in `{ type: "oneWay", position: {...} }` structure
+- Access position data via `assetPositions.map(ap => ap.position)`
+- SDK supports both mainnet and testnet via `isTestnet` option in HttpTransport
+- Export singleton instance pattern: `export const hyperliquid = new HyperliquidClient(true)`
 
 ### 2026-02-09 - Iteration 1
 **Discovery**: Next.js 16.1.6 with App Router, TypeScript, and Tailwind v4 successfully configured

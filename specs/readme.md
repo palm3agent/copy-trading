@@ -15,30 +15,18 @@
 
 | Feature | Keywords | Spec | Source |
 |---------|----------|------|--------|
-| *Add your first feature below* | | | |
+| Hyperliquid API | hyperliquid, clearinghouse, positions, fills | PRD.md | `lib/hyperliquid.ts` |
 
 ---
 
 ## Feature Index
 
-<!--
-TEMPLATE FOR ADDING FEATURES:
-
-### Feature Name
-**Keywords**: keyword1, keyword2, keyword3, synonym1, synonym2, related-term
-**Spec**: [feature-name.md](./feature-name.md)
-**Source**: `src/feature/`, `lib/feature.ts`
-**Status**: Active | Planned | Deprecated
-**Description**: Brief one-liner about what this feature does
-
--->
-
-### Example: User Authentication
-**Keywords**: auth, authentication, login, logout, signin, signout, session, JWT, token, credentials, password, user-session, bearer, oauth, authorization
-**Spec**: [auth.md](./auth.md)
-**Source**: `src/auth/`, `src/middleware/auth.ts`, `lib/session.ts`
+### Hyperliquid API Client
+**Keywords**: hyperliquid, API, client, clearinghouse, clearinghouseState, positions, trading, fills, userFills, perpetuals, perps, trader, stats, metrics, account, balance, PnL, profit, loss, leverage, margin, SDK, @nktkas/hyperliquid
+**Spec**: [PRD.md](../PRD.md#data-sources)
+**Source**: `lib/hyperliquid.ts`
 **Status**: Active
-**Description**: Handles user authentication, session management, and token validation
+**Description**: Fetches user positions, trade history, account values, and calculates trader metrics from Hyperliquid perpetuals exchange
 
 ---
 
@@ -68,6 +56,7 @@ TEMPLATE FOR ADDING FEATURES:
 | Styling | Tailwind CSS | ^4 | Via @tailwindcss/postcss |
 | Linting | ESLint | ^9 | Next.js config |
 | Build | Next.js | 16.1.6 | Static + SSR |
+| Hyperliquid SDK | @nktkas/hyperliquid | 0.31.0 | InfoClient, HttpTransport |
 
 ---
 
