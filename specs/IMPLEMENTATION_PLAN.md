@@ -24,7 +24,7 @@
 | 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
 | 3 | Create Polymarket API client | done | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | done | | MetaMask + WalletConnect |
-| 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
+| 5 | Build trader discovery/leaderboard component | in-progress | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
 | 6 | Create trader profile page | pending | PRD.md#trader-profiles | Stats, positions, copy button |
 | 7 | Implement copy allocation system | pending | PRD.md#copy-mechanism | Set capital per trader |
 | 8 | Build position mirroring logic for Hyperliquid | pending | | Real-time copy execution |
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 4
-**Started**: 2026-02-09 08:45 UTC
-**Working On**: Task 4 - Implement wallet connection
-**Status**: Completed
+**Iteration**: 5
+**Started**: 2026-02-09 09:15 UTC
+**Working On**: Task 5 - Build trader discovery/leaderboard component
+**Status**: In progress
 
 ---
 
