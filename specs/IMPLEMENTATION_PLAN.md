@@ -22,7 +22,7 @@
 |---|------|--------|----------------|-------|
 | 1 | Set up Next.js project with TypeScript and Tailwind | done | | Base scaffold |
 | 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
-| 3 | Create Polymarket API client | in-progress | PRD.md#data-sources | CLOB API wrapper |
+| 3 | Create Polymarket API client | done | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | pending | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
 | 6 | Create trader profile page | pending | PRD.md#trader-profiles | Stats, positions, copy button |
@@ -60,13 +60,34 @@
 **Iteration**: 3
 **Started**: 2026-02-09 07:30 UTC
 **Working On**: Task 3 - Create Polymarket API client
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 07:30 - Iteration 3
+**Task**: Task #3 - Create Polymarket API client
+**Result**: Completed
+**Changes**:
+- package.json: Added @polymarket/clob-client SDK v3.12.0
+- lib/polymarket.ts: Created PolymarketClient class with full API wrapper
+- Implemented getUserPositions() via Data API (https://data-api.polymarket.com/positions)
+- Implemented getMarkets(), getMarket() via Gamma API
+- Implemented getOrderBook(), getPrice() via CLOB client SDK
+- Implemented getPredictorStats(), calculatePredictorMetrics() for leaderboard analytics
+- Implemented getAccountValue() for portfolio tracking
+**Tests**: Build ✓, Lint ✓, TypeScript ✓
+**Learnings**:
+- Polymarket has 3 separate APIs: CLOB (trading), Gamma (market data), Data (user positions)
+- Data API requires direct HTTP calls for /positions endpoint
+- ClobClient from @polymarket/clob-client handles orderbook and pricing
+- Position metrics include cashPnl, percentPnl, and realizedPnl for analytics
+- Can calculate predictor accuracy based on positive PnL positions
+- ROI calculation: (realized + unrealized PnL) / total invested
+**Next**: Task #4 - Implement wallet connection
 
 ### 2026-02-09 06:15 - Iteration 2
 **Task**: Task #2 - Create Hyperliquid API client for user positions
@@ -104,8 +125,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 2
-**Tasks Completed**: 2
+**Total Iterations**: 3
+**Tasks Completed**: 3
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

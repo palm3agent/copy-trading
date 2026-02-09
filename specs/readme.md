@@ -16,6 +16,7 @@
 | Feature | Keywords | Spec | Source |
 |---------|----------|------|--------|
 | Hyperliquid API | hyperliquid, clearinghouse, positions, fills | PRD.md | `lib/hyperliquid.ts` |
+| Polymarket API | polymarket, clob, gamma, data-api, positions, markets, predictions | PRD.md | `lib/polymarket.ts` |
 
 ---
 
@@ -27,6 +28,13 @@
 **Source**: `lib/hyperliquid.ts`
 **Status**: Active
 **Description**: Fetches user positions, trade history, account values, and calculates trader metrics from Hyperliquid perpetuals exchange
+
+### Polymarket API Client
+**Keywords**: polymarket, API, client, CLOB, clob-client, gamma, data-api, positions, markets, predictions, predictor, orderbook, pricing, bets, outcomes, probability, events, accuracy, ROI, PnL, profit, loss, stats, metrics, SDK, @polymarket/clob-client
+**Spec**: [PRD.md](../PRD.md#data-sources)
+**Source**: `lib/polymarket.ts`
+**Status**: Active
+**Description**: Fetches user positions, market data, orderbook/pricing, and calculates predictor metrics from Polymarket prediction markets. Integrates three separate APIs: CLOB (trading), Gamma (market discovery), and Data (user positions)
 
 ---
 
@@ -57,6 +65,7 @@
 | Linting | ESLint | ^9 | Next.js config |
 | Build | Next.js | 16.1.6 | Static + SSR |
 | Hyperliquid SDK | @nktkas/hyperliquid | 0.31.0 | InfoClient, HttpTransport |
+| Polymarket SDK | @polymarket/clob-client | 3.12.0 | ClobClient for orderbook/pricing |
 
 ---
 

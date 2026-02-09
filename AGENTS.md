@@ -57,6 +57,22 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 3
+**Discovery**: Polymarket API architecture and client implementation pattern
+**Files**: lib/polymarket.ts, package.json
+**Notes**:
+- Polymarket uses 3 separate API services:
+  - CLOB API (clob.polymarket.com): Trading, orderbook, pricing - via SDK
+  - Gamma API (gamma-api.polymarket.com): Market discovery, metadata - direct HTTP
+  - Data API (data-api.polymarket.com): User positions, history - direct HTTP
+- @polymarket/clob-client SDK only covers CLOB API, not Data or Gamma APIs
+- Use ClobClient constructor with (baseUrl, chainId) - chainId 137 for Polygon mainnet
+- Data API /positions endpoint returns comprehensive position data with PnL metrics
+- Position object includes: cashPnl, percentPnl, realizedPnl, currentValue
+- Calculate predictor accuracy: (positions with cashPnl > 0) / total positions
+- Calculate ROI: (realizedPnl + unrealizedPnl) / totalInvested
+- Export singleton pattern: `export const polymarket = new PolymarketClient(137)`
+
 ### 2026-02-09 - Iteration 2
 **Discovery**: Hyperliquid SDK type extraction and API client pattern
 **Files**: lib/hyperliquid.ts, package.json
