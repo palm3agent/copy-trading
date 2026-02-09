@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { TraderCard } from '@/components/trader-card';
+import { SubscriptionBadge } from '@/components/subscription-badge';
 import { hyperliquid } from '@/lib/hyperliquid';
 import Link from 'next/link';
 
@@ -68,7 +69,7 @@ export default function TradersPage() {
             <Link href="/" className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
               Copy Trading Platform
             </Link>
-            <nav className="flex gap-6">
+            <nav className="flex gap-6 items-center">
               <Link
                 href="/traders"
                 className="text-sm font-medium text-blue-600 dark:text-blue-400"
@@ -87,6 +88,7 @@ export default function TradersPage() {
               >
                 Portfolio
               </Link>
+              <SubscriptionBadge />
             </nav>
           </div>
         </div>

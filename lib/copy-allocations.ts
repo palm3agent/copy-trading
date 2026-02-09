@@ -3,7 +3,11 @@
  *
  * Manages user allocations to traders/predictors they want to copy.
  * Currently uses localStorage for persistence. Can be upgraded to a database later.
+ *
+ * Integrates with subscription system to enforce tier limits.
  */
+
+import { subscriptionManager } from './subscription';
 
 export interface CopyAllocation {
   id: string;
@@ -84,6 +88,17 @@ class CopyAllocationManager {
     const existing = this.getAllocationByTrader(platform, traderAddress);
     if (existing) {
       throw new Error('Allocation already exists for this trader. Use updateAllocation to modify.');
+    }
+
+    // Check subscription limits
+    const currentCount = this.getAllocations().filter(a => a.status === 'active').length;
+    const canCreate = subscriptionManager.canCreateAllocation(currentCount);
+    if (!canCreate) {
+      const tier = subscriptionManager.getTier();
+      const config = subscriptionManager.getTierConfig(tier);
+      throw new Error(
+        `You have reached your copy slot limit (${config.copySlots}). Upgrade your subscription to add more traders.`
+      );
     }
 
     const allocation: CopyAllocation = {
@@ -206,6 +221,14 @@ class CopyAllocationManager {
   isCopyingTrader(platform: 'hyperliquid' | 'polymarket', traderAddress: string): boolean {
     const allocation = this.getAllocationByTrader(platform, traderAddress);
     return allocation !== null && allocation.status === 'active';
+  }
+
+  /**
+   * Get remaining copy slots based on subscription tier
+   */
+  getRemainingSlots(): number | 'unlimited' {
+    const currentCount = this.getAllocations().filter(a => a.status === 'active').length;
+    return subscriptionManager.getRemainingSlots(currentCount);
   }
 }
 

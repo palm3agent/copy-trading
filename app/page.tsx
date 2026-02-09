@@ -35,6 +35,12 @@ export default function Home() {
           >
             View Portfolio
           </Link>
+          <Link
+            href="/settings"
+            className="rounded-lg border border-blue-200 bg-blue-50 px-6 py-3 text-center font-medium text-blue-900 transition-colors hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-100 dark:hover:bg-blue-900/30"
+          >
+            Subscription
+          </Link>
         </div>
 
         <div className="flex flex-col gap-4 text-sm text-zinc-500 dark:text-zinc-400">
