@@ -24,7 +24,7 @@
 | 2 | Create Hyperliquid API client for user positions | done | PRD.md#data-sources | clearinghouseState, userFills |
 | 3 | Create Polymarket API client | done | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | done | | MetaMask + WalletConnect |
-| 5 | Build trader discovery/leaderboard component | in-progress | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
+| 5 | Build trader discovery/leaderboard component | done | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
 | 6 | Create trader profile page | pending | PRD.md#trader-profiles | Stats, positions, copy button |
 | 7 | Implement copy allocation system | pending | PRD.md#copy-mechanism | Set capital per trader |
 | 8 | Build position mirroring logic for Hyperliquid | pending | | Real-time copy execution |
@@ -60,13 +60,36 @@
 **Iteration**: 5
 **Started**: 2026-02-09 09:15 UTC
 **Working On**: Task 5 - Build trader discovery/leaderboard component
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 09:15 - Iteration 5
+**Task**: Task #5 - Build trader discovery/leaderboard component
+**Result**: Completed
+**Changes**:
+- components/trader-card.tsx: Created TraderCard component with metrics display (account value, PnL, win rate, trades)
+- components/predictor-card.tsx: Created PredictorCard component with predictor metrics (portfolio value, PnL, accuracy, ROI)
+- app/traders/page.tsx: Created Hyperliquid traders leaderboard page with API integration
+- app/predictors/page.tsx: Created Polymarket predictors leaderboard page with API integration
+- app/page.tsx: Updated homepage with navigation links to /traders and /predictors
+- Implemented responsive grid layout, loading states, error handling
+- Added demo data with production notes
+**Tests**: Build ✓, Lint ✓, TypeScript ✓
+**Learnings**:
+- Leaderboard pattern: async data fetching in useEffect, state management for loading/error/data
+- Card component pattern: format currency with Intl.NumberFormat, format addresses with slice(0,6)...slice(-4)
+- Sample data arrays should be defined outside component to avoid React Hook exhaustive-deps linting warnings
+- Responsive grid: `grid sm:grid-cols-2 lg:grid-cols-3` for 1/2/3 column layouts
+- Loading spinner: animate-spin with border-t color for visual spinner
+- Color coding: green for positive PnL/ROI, red for negative
+- Navigation pattern: consistent header with Link components across pages
+- Sort traders by totalPnl (descending), sort predictors by accuracy then ROI
+**Next**: Task #6 - Create trader profile page
 
 ### 2026-02-09 08:45 - Iteration 4
 **Task**: Task #4 - Implement wallet connection
@@ -147,8 +170,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 4
-**Tasks Completed**: 4
+**Total Iterations**: 5
+**Tasks Completed**: 5
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

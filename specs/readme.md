@@ -18,6 +18,8 @@
 | Hyperliquid API | hyperliquid, clearinghouse, positions, fills | PRD.md | `lib/hyperliquid.ts` |
 | Polymarket API | polymarket, clob, gamma, data-api, positions, markets, predictions | PRD.md | `lib/polymarket.ts` |
 | Wallet Connection | wallet, connect, metamask, walletconnect, wagmi, web3 | PRD.md | `lib/wallet-config.ts`, `components/wallet-connect.tsx` |
+| Trader Discovery | leaderboard, traders, discovery, metrics, stats, PnL, win-rate | PRD.md | `app/traders/page.tsx`, `components/trader-card.tsx` |
+| Predictor Discovery | leaderboard, predictors, discovery, accuracy, ROI, polymarket | PRD.md | `app/predictors/page.tsx`, `components/predictor-card.tsx` |
 
 ---
 
@@ -43,6 +45,20 @@
 **Source**: `lib/wallet-config.ts`, `app/providers.tsx`, `components/wallet-connect.tsx`
 **Status**: Active
 **Description**: Wallet connection system using wagmi v2 and viem. Supports MetaMask, Coinbase Wallet (injected), and WalletConnect protocol. Configured for Ethereum mainnet (Hyperliquid) and Polygon (Polymarket). Provides React hooks for wallet state management.
+
+### Trader Discovery (Hyperliquid)
+**Keywords**: leaderboard, traders, discovery, browse, top-performers, metrics, stats, ranking, PnL, profit, loss, win-rate, win-ratio, account-value, total-trades, active-positions, hyperliquid, perpetuals, perps, card, grid, responsive
+**Spec**: [PRD.md](../PRD.md#trader-discovery)
+**Source**: `app/traders/page.tsx`, `components/trader-card.tsx`
+**Status**: Active
+**Description**: Trader discovery and leaderboard page for Hyperliquid. Displays top traders ranked by total PnL. Shows metrics including account value, total PnL, win rate, total trades, and active positions. Features responsive grid layout, loading states, error handling, and trader cards with "View Profile" and "Copy Trader" actions. Currently uses sample data; production will fetch from curated leaderboard.
+
+### Predictor Discovery (Polymarket)
+**Keywords**: leaderboard, predictors, discovery, browse, top-performers, metrics, stats, ranking, accuracy, prediction-accuracy, ROI, return-on-investment, portfolio-value, total-positions, active-positions, polymarket, prediction-markets, card, grid, responsive
+**Spec**: [PRD.md](../PRD.md#trader-discovery)
+**Source**: `app/predictors/page.tsx`, `components/predictor-card.tsx`
+**Status**: Active
+**Description**: Predictor discovery and leaderboard page for Polymarket. Displays top predictors ranked by accuracy and ROI. Shows metrics including portfolio value, total PnL, accuracy rate, ROI percentage, and position counts. Features responsive grid layout, loading states, error handling, and predictor cards with "View Profile" and "Copy Predictor" actions. Currently uses sample data; production will fetch from curated leaderboard with category specialists.
 
 ---
 

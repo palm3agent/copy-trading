@@ -57,6 +57,25 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 5
+**Discovery**: Leaderboard and card component patterns for trader discovery
+**Files**: app/traders/page.tsx, app/predictors/page.tsx, components/trader-card.tsx, components/predictor-card.tsx
+**Notes**:
+- Page pattern: 'use client' for async data fetching with useState/useEffect
+- State management: separate states for data, loading, and error
+- Sample data arrays defined OUTSIDE component to avoid React Hook exhaustive-deps warnings
+- Loading state: spinner with `animate-spin rounded-full border-4 border-t-blue-600`
+- Error handling: try/catch with Promise.all for parallel fetches, .catch() per promise to avoid failing all
+- Type guard pattern: `.filter((t): t is Type => t !== null)` to filter nulls with TypeScript
+- Sorting: sort by totalPnl descending for traders, by accuracy then ROI for predictors
+- Card components: reusable display components with formatted currency, percentages, addresses
+- Currency format: `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })`
+- Address format: `${addr.slice(0, 6)}...${addr.slice(-4)}` for 0x1234...5678 display
+- Color coding: conditional className with green for positive, red for negative PnL/ROI
+- Responsive grid: `grid gap-6 sm:grid-cols-2 lg:grid-cols-3` for mobile/tablet/desktop
+- Navigation: consistent header with Link components across all pages
+- Demo notes: blue info box explaining sample data vs production implementation
+
 ### 2026-02-09 - Iteration 4
 **Discovery**: Modern wallet connection pattern using wagmi v2
 **Files**: lib/wallet-config.ts, app/providers.tsx, components/wallet-connect.tsx
