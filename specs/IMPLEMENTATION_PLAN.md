@@ -45,7 +45,7 @@
 
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
-| 16 | Add predictor stats for Polymarket | pending | | Accuracy, ROI rankings |
+| 16 | Add predictor stats for Polymarket | done | | Accuracy, ROI rankings |
 | 17 | Implement trader comparison view | pending | | Side-by-side stats |
 | 18 | Add email/telegram notifications | pending | | Alerts on copies |
 | 19 | Create docs/README | pending | | Usage documentation |
@@ -57,16 +57,44 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 15
-**Started**: 2026-02-09 20:30 UTC
-**Working On**: Task 15 - Build performance fee calculation
-**Status**: Completed
+**Iteration**: 16
+**Started**: 2026-02-09 21:45 UTC
+**Working On**: Task 16 - Add predictor stats for Polymarket (verification)
+**Status**: Completed (already implemented in Iteration 5)
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 21:45 - Iteration 16
+**Task**: Task #16 - Add predictor stats for Polymarket
+**Result**: Completed (already implemented)
+**Changes**:
+- Verification that predictor stats are already fully implemented
+- app/predictors/page.tsx: Predictor leaderboard with accuracy and ROI rankings ✓
+- lib/polymarket.ts: calculatePredictorMetrics() method ✓
+- components/predictor-card.tsx: Display component for predictor stats ✓
+- Features: accuracy, ROI, portfolio value, total positions, active positions
+- Sorting: Primary by accuracy, secondary by ROI
+- specs/IMPLEMENTATION_PLAN.md: Updated Task #16 status from pending to done
+**Tests**: Not required (verification only)
+**Learnings**:
+- Task verification process:
+  - Check if functionality already exists before implementing
+  - Review related iteration logs (Iteration 5 implemented predictor discovery)
+  - Verify completeness against task requirements
+  - Update task status if already complete
+- Predictor stats implemented in Iteration 5:
+  - Full leaderboard page with sample data
+  - calculatePredictorMetrics() calculates accuracy as (winning positions / total positions)
+  - calculatePredictorMetrics() calculates ROI as (realized + unrealized PnL) / total invested
+  - Sorting algorithm: primary by accuracy desc, secondary by ROI desc
+  - Same pattern as trader leaderboard (parallel implementation)
+- All core MVP features now complete (Tasks 1-16)
+- Remaining tasks (17-20) are enhancements and deployment
+**Next**: Core MVP complete. Remaining tasks are low priority backlog items (trader comparison, notifications, docs, deployment).
 
 ### 2026-02-09 21:15 - Iteration 15
 **Task**: Task #15 - Build performance fee calculation
@@ -813,8 +841,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 15
-**Tasks Completed**: 15
+**Total Iterations**: 16
+**Tasks Completed**: 16
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 
