@@ -57,6 +57,42 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 7
+**Discovery**: Copy allocation system with localStorage persistence
+**Files**: lib/copy-allocations.ts, app/trader/[address]/page.tsx, components/trader-card.tsx, components/predictor-card.tsx
+**Notes**:
+- LocalStorage pattern for client-side persistence:
+  - Always check `typeof window === 'undefined'` before accessing localStorage (SSR safety)
+  - Use try/catch when reading/writing to handle quota errors or disabled storage
+  - Store data as JSON string: localStorage.setItem(key, JSON.stringify(data))
+  - Parse on read: JSON.parse(localStorage.getItem(key))
+- Singleton pattern for managers: export instance instead of class
+  - `export const copyAllocations = new CopyAllocationManager()`
+  - Simpler imports: `import { copyAllocations } from '@/lib/copy-allocations'`
+  - No need for `new` keyword in consuming code
+- Modal state management pattern:
+  - useState for: showModal (boolean), inputValue (string), successMessage (boolean), isActive (boolean)
+  - Success message auto-hide: `setTimeout(() => setSuccess(false), 3000)`
+  - Disable button when already active: `disabled={isActive}`
+  - Button text changes based on state: `{isActive ? 'Active' : 'Activate'}`
+- Duplicate prevention:
+  - Throw error if record already exists in create method
+  - Catch error in UI: try/catch with alert() or state-based error message
+  - Alternative: use upsert pattern (create or update)
+- Platform/Status enums for type safety:
+  - Use union types: `'hyperliquid' | 'polymarket'` instead of string
+  - Status lifecycle: 'active' | 'paused' | 'stopped'
+  - TypeScript enforces valid values
+- Settings pattern for future enhancement:
+  - Make settings an optional parameter object
+  - Add new settings without breaking existing code
+  - Spread operator: `{ ...baseObject, ...settings }`
+- Modal overlay pattern:
+  - Fixed overlay: `fixed inset-0 z-50` with semi-transparent bg
+  - Centered dialog: `flex items-center justify-center`
+  - Click overlay to close: onClick handler on overlay div
+  - Prevent dialog close on dialog click: stopPropagation on dialog div
+
 ### 2026-02-09 - Iteration 6
 **Discovery**: Dynamic routes and trader profile page implementation
 **Files**: app/trader/[address]/page.tsx, components/trader-card.tsx

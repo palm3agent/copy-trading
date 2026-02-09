@@ -21,6 +21,7 @@
 | Trader Discovery | leaderboard, traders, discovery, metrics, stats, PnL, win-rate | PRD.md | `app/traders/page.tsx`, `components/trader-card.tsx` |
 | Predictor Discovery | leaderboard, predictors, discovery, accuracy, ROI, polymarket | PRD.md | `app/predictors/page.tsx`, `components/predictor-card.tsx` |
 | Trader Profile | profile, trader-page, stats, positions, trades, copy-button, allocation | PRD.md | `app/trader/[address]/page.tsx` |
+| Copy Allocation System | allocations, copy-trader, copy-predictor, localStorage, settings, manage, pause, stop | PRD.md | `lib/copy-allocations.ts` |
 
 ---
 
@@ -67,6 +68,13 @@
 **Source**: `app/trader/[address]/page.tsx`
 **Status**: Active
 **Description**: Individual trader profile page accessed via `/trader/[address]` dynamic route. Displays comprehensive trader information including performance metrics (account value, total PnL, win rate, total trades), detailed breakdowns (closed vs unrealized PnL), current positions table (asset, side, size, entry price, unrealized PnL, leverage), and recent trades history (date, asset, side, size, price, closed PnL). Features a "Copy This Trader" button that opens a modal for setting allocation amount. Implements responsive tables, loading states, error handling, and color-coded values (green for positive, red for negative).
+
+### Copy Allocation System
+**Keywords**: allocations, copy-allocation, copy-trader, copy-predictor, allocation-manager, localStorage, persistence, settings, max-position-size, stop-loss, asset-filters, delay, pause-allocation, resume-allocation, stop-allocation, create-allocation, update-allocation, delete-allocation, allocation-status, active, paused, stopped, allocation-stats, total-allocated, platform, hyperliquid, polymarket
+**Spec**: [PRD.md](../PRD.md#copy-mechanism)
+**Source**: `lib/copy-allocations.ts`, `app/trader/[address]/page.tsx`, `components/trader-card.tsx`, `components/predictor-card.tsx`
+**Status**: Active
+**Description**: Copy allocation management system that tracks user allocations to traders/predictors. Uses localStorage for persistence with full CRUD operations. Supports both Hyperliquid and Polymarket platforms. Each allocation includes: platform, trader address, allocation amount (USD), status (active/paused/stopped), and optional settings (maxPositionSize %, stopLossOverride %, assetFilters array, delaySeconds). Manager provides methods: createAllocation(), updateAllocation(), deleteAllocation(), pauseAllocation(), resumeAllocation(), stopAllocation(), getAllocations(), getAllocationByTrader(), getStats(), isCopyingTrader(). Integrated into trader/predictor cards and profile pages with modal UI for setting allocation amounts. Features duplicate prevention, success feedback, and disabled states for already-copied traders.
 
 ---
 
