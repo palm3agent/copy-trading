@@ -21,7 +21,7 @@
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
 | 1 | Set up Next.js project with TypeScript and Tailwind | done | | Base scaffold |
-| 2 | Create Hyperliquid API client for user positions | pending | PRD.md#data-sources | clearinghouseState, userFills |
+| 2 | Create Hyperliquid API client for user positions | in-progress | PRD.md#data-sources | clearinghouseState, userFills |
 | 3 | Create Polymarket API client | pending | PRD.md#data-sources | CLOB API wrapper |
 | 4 | Implement wallet connection | pending | | MetaMask + WalletConnect |
 | 5 | Build trader discovery/leaderboard component | pending | PRD.md#trader-discovery | Top PnL, win rate, Sharpe |
@@ -57,10 +57,41 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 1
-**Started**: 2026-02-09 05:58 UTC
-**Working On**: Task 1 - Set up Next.js project with TypeScript and Tailwind
-**Status**: Completed
+**Iteration**: 2
+**Started**: 2026-02-09 06:15 UTC
+**Working On**: Task 2 - Create Hyperliquid API client for user positions
+**Status**: In progress
+
+---
+
+## Progress Log
+
+> Detailed history of completed iterations.
+
+### 2026-02-09 05:58 - Iteration 1
+**Task**: Task #1 - Set up Next.js project with TypeScript and Tailwind
+**Result**: Completed
+**Changes**:
+- package.json: Created with Next.js 16.1.6, React 19.2.3, TypeScript, Tailwind v4
+- tsconfig.json: TypeScript config with strict mode and path aliases
+- app/: Created Next.js app directory structure
+- AGENTS.md: Added build commands, file organization, naming conventions
+- specs/readme.md: Added tech stack information
+**Tests**: Build ✓, Lint ✓, Dev server ✓
+**Learnings**:
+- Tailwind v4 uses CSS imports instead of config files
+- Next.js 16 uses Turbopack by default
+- App Router is the default structure
+**Next**: Task #2 - Create Hyperliquid API client for user positions
+
+---
+
+## Session Statistics
+
+**Total Iterations**: 1
+**Tasks Completed**: 1
+**Tasks Blocked**: 0
+**Success Rate**: 100%
 
 ---
 
