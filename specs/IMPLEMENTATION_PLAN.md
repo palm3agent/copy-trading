@@ -38,7 +38,7 @@
 | 11 | Add copy settings (max size, stop loss, filters) | done | PRD.md#copy-mechanism | User preferences |
 | 12 | Implement WebSocket for real-time position updates | done | | Live mirroring |
 | 13 | Create ACP offering for copy signals | done | PRD.md#acp-integration | Agent service |
-| 14 | Add subscription/payment system | in-progress | PRD.md#revenue-model | Stripe or crypto |
+| 14 | Add subscription/payment system | done | PRD.md#revenue-model | Stripe or crypto |
 | 15 | Build performance fee calculation | pending | | Track and charge % of profits |
 
 ### Low Priority / Backlog
@@ -60,13 +60,135 @@
 **Iteration**: 14
 **Started**: 2026-02-09 19:00 UTC
 **Working On**: Task 14 - Add subscription/payment system
-**Status**: In progress
+**Status**: Completed
 
 ---
 
 ## Progress Log
 
 > Detailed history of completed iterations.
+
+### 2026-02-09 19:45 - Iteration 14
+**Task**: Task #14 - Add subscription/payment system
+**Result**: Completed
+**Changes**:
+- lib/subscription.ts: Created subscription management system with localStorage persistence
+  - SubscriptionManager class with singleton pattern (subscriptionManager export)
+  - Three subscription tiers: Free (1 copy slot, $0), Pro (10 slots, $29/mo), Elite (unlimited, $99/mo)
+  - SUBSCRIPTION_TIERS constant with tier configurations and feature lists
+  - Subscription interface: id, tier, paymentMethod, status, startDate, endDate, autoRenew, stripeSubscriptionId, txHash
+  - Core methods: getSubscription(), getTier(), getTierConfig(), createSubscription(), cancelSubscription(), reactivateSubscription()
+  - Feature access methods: canCreateAllocation(), getRemainingSlots(), hasApiAccess(), hasAlerts()
+  - Payment tracking: updatePaymentMethod(), isActive(), getDaysRemaining()
+- app/settings/page.tsx: Created subscription management page
+  - Current plan display section showing tier name, price, days remaining, features
+  - Status management: cancel/reactivate buttons based on subscription status
+  - Available plans grid with tier comparison cards
+  - Upgrade modal with payment method selection (USDC on Base or Credit Card via Stripe)
+  - Simulated payment processing (2s delay) with success confirmation
+  - Payment information section showing method, IDs, auto-renew status
+  - Demo disclaimer noting simulated payment flow
+- components/subscription-badge.tsx: Created subscription badge component for navigation
+  - Displays current tier (Free/Pro/Elite) with color coding
+  - Shows remaining copy slots (or ∞ for unlimited)
+  - Clickable link to /settings page
+  - Color scheme: grey for Free, blue for Pro, purple for Elite
+  - Calculates slots by reading allocations from localStorage
+- lib/copy-allocations.ts: Integrated subscription limits into copy allocation system
+  - Import subscriptionManager at top of file
+  - createAllocation() now checks canCreateAllocation() before creating
+  - Throws descriptive error with tier info when limit reached: "You have reached your copy slot limit (N). Upgrade your subscription to add more traders."
+  - Added getRemainingSlots() method that delegates to subscriptionManager
+- app/page.tsx: Added "Subscription" button to homepage navigation with blue styling
+- app/traders/page.tsx: Added SubscriptionBadge to header navigation
+- specs/readme.md: Added subscription system to feature index
+  - Added to quick reference table with keywords
+  - Comprehensive feature description covering all components and functionality
+  - Documents tier structure, payment methods, integration points, UI patterns
+**Tests**: Build ✓, Lint ✓ (6 warnings from previous iterations, no errors)
+**Learnings**:
+- Subscription tier structure:
+  - Free tier: 1 copy slot, view leaderboards, basic tracking
+  - Pro tier: 10 copy slots, alerts, analytics, notifications ($29/mo)
+  - Elite tier: unlimited slots, API access, priority execution ($99/mo)
+  - Store as constant SUBSCRIPTION_TIERS for easy modification
+- localStorage subscription persistence:
+  - Store full subscription object: tier, status, dates, payment info
+  - Calculate tier on each access (handles expiration automatically)
+  - Check endDate vs current timestamp to determine active status
+  - Store payment method and transaction IDs for reference
+- Payment method types:
+  - 'stripe': traditional credit card via Stripe API
+  - 'usdc': crypto payment with USDC on Base blockchain
+  - Store stripeSubscriptionId for Stripe payments
+  - Store txHash for crypto payments
+  - Both support auto-renew flag
+- Subscription status lifecycle:
+  - 'active': subscription is active and within date range
+  - 'cancelled': user cancelled, access until end of period
+  - 'expired': subscription past endDate, revert to free tier
+  - Auto-downgrade to free when checking getTier() if expired
+- Copy slot enforcement:
+  - Count active allocations (status === 'active')
+  - Compare against tier's copySlots limit
+  - canCreateAllocation() returns boolean
+  - Throw error in createAllocation() with helpful message
+  - Error message includes current limit and upgrade suggestion
+- Subscription badge in navigation:
+  - Shows tier name and remaining slots in compact format
+  - Color coding for visual tier identification
+  - Updates on page load by reading localStorage
+  - Links to /settings for easy subscription management
+- Payment modal pattern:
+  - Radio buttons for payment method selection
+  - Descriptive text for each option (fees, benefits)
+  - Processing state during simulated payment
+  - Success state with checkmark and auto-close
+  - All in single modal component for clean UX
+- Settings page layout:
+  - Current plan section at top (status, features, actions)
+  - Available plans grid below (comparison shopping)
+  - Payment info section at bottom (reference)
+  - Consistent with portfolio page patterns
+- Simulated payment flow:
+  - setTimeout for 2s processing delay
+  - Success confirmation with checkmark icon
+  - Auto-close modal after 2s on success
+  - Immediate localStorage update
+  - Page state refresh to show new tier
+- Feature access pattern:
+  - hasApiAccess() for Elite-only features
+  - hasAlerts() for Pro+ features
+  - canCreateAllocation() for copy slot limits
+  - Boolean checks throughout app for gating features
+- ESLint rule: react-hooks/set-state-in-effect
+  - Strict rule against setState in useEffect
+  - Legitimate use case: loading initial state from localStorage
+  - Add eslint-disable-next-line before setState calls
+  - Document reason with comment above useEffect
+- Tier color scheme:
+  - Free: zinc (neutral grey) - basic tier
+  - Pro: blue - professional tier
+  - Elite: purple - premium tier
+  - Consistent across badge, cards, and UI elements
+- Subscription manager methods:
+  - get*: retrieve current state
+  - create*: initialize new subscriptions
+  - update*: modify existing subscriptions
+  - has*: check feature access
+  - is*: check status conditions
+  - can*: check permission/limits
+- Days remaining calculation:
+  - (endDate - now) / (24 * 60 * 60 * 1000)
+  - Math.ceil for whole days
+  - Math.max(0, days) to prevent negative
+  - Return null if no endDate
+- Auto-renew handling:
+  - Boolean flag on subscription object
+  - User can toggle via reactivate/cancel
+  - Controls whether subscription renews automatically
+  - MVP: flag is stored but not acted upon (TODO for production)
+**Next**: Task #15 - Build performance fee calculation
 
 ### 2026-02-09 18:30 - Iteration 13
 **Task**: Task #13 - Create ACP offering for copy signals
@@ -573,8 +695,8 @@
 
 ## Session Statistics
 
-**Total Iterations**: 13
-**Tasks Completed**: 13
+**Total Iterations**: 14
+**Tasks Completed**: 14
 **Tasks Blocked**: 0
 **Success Rate**: 100%
 

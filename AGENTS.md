@@ -57,6 +57,114 @@ npm run lint
 
 > Add entries as you discover things. Most recent at top.
 
+### 2026-02-09 - Iteration 14
+**Discovery**: Subscription/payment system with tier-based feature access
+**Files**: lib/subscription.ts, app/settings/page.tsx, components/subscription-badge.tsx, lib/copy-allocations.ts
+**Notes**:
+- Subscription tier structure:
+  - Define tiers as const object: `SUBSCRIPTION_TIERS: Record<SubscriptionTier, SubscriptionTierConfig>`
+  - Each tier: name, price, copySlots (number | 'unlimited'), alerts, apiAccess, priorityExecution, features[]
+  - Tier types: 'free' | 'pro' | 'elite' for type safety
+  - Store tier config centrally for easy modification across app
+- localStorage subscription persistence:
+  - Store full subscription object: { id, tier, paymentMethod, status, startDate, endDate, autoRenew, stripeSubscriptionId?, txHash? }
+  - Calculate active tier on each getTier() call (handles expiration automatically)
+  - Check: endDate && endDate < Date.now() to determine if expired
+  - Auto-downgrade to 'free' if subscription expired or cancelled
+- Subscription status lifecycle:
+  - 'active': subscription valid and within date range
+  - 'cancelled': user cancelled but access until endDate
+  - 'expired': past endDate, treated as free tier
+  - isActive() checks both status === 'active' AND endDate > now
+- Payment method types:
+  - 'stripe': credit card via Stripe (store stripeSubscriptionId)
+  - 'usdc': crypto payment on Base (store txHash)
+  - Both support autoRenew boolean flag
+  - MVP: simulated payment with setTimeout(2000) for processing
+- Copy slot enforcement pattern:
+  - Count active allocations: allocations.filter(a => a.status === 'active').length
+  - Check: canCreateAllocation(currentCount) before allowing new allocation
+  - Throw descriptive error: "You have reached your copy slot limit (N). Upgrade..."
+  - Display remaining slots: getRemainingSlots() returns number | 'unlimited'
+- Subscription manager singleton pattern:
+  - Export instance: `export const subscriptionManager = new SubscriptionManager()`
+  - Private class methods, public via singleton
+  - Consistent state across entire app
+  - Methods: get*, create*, update*, has*, is*, can* prefixes for clarity
+- Settings page UI structure:
+  - Section 1: Current plan (tier, price, days remaining, features, actions)
+  - Section 2: Available plans (grid of tier cards with features and upgrade buttons)
+  - Section 3: Payment info (method, IDs, auto-renew status)
+  - Modal: upgrade flow with payment method selection and processing states
+- Payment modal flow:
+  - State: selectedTier, selectedPaymentMethod, processingPayment, paymentSuccess
+  - Step 1: Show price and payment method radio buttons
+  - Step 2: User clicks "Confirm Payment" → setProcessing(true)
+  - Step 3: Simulate payment: await new Promise(resolve => setTimeout(resolve, 2000))
+  - Step 4: Create subscription, setPaymentSuccess(true)
+  - Step 5: Auto-close after 2s: setTimeout(() => setShowModal(false), 2000)
+- Subscription badge component:
+  - Compact display: tier name + remaining slots
+  - Color coding: zinc (free), blue (pro), purple (elite)
+  - Placed in page headers for constant visibility
+  - Links to /settings for easy access
+  - useEffect to load from localStorage on mount
+- Feature gating pattern:
+  - Use has*() methods: hasApiAccess(), hasAlerts()
+  - Check in components: if (!hasApiAccess()) return <UpgradePrompt />
+  - Check before operations: if (!canCreate) throw error
+  - Boolean return values for clean conditionals
+- Days remaining calculation:
+  - Formula: Math.ceil((endDate - Date.now()) / (24 * 60 * 60 * 1000))
+  - Use Math.ceil for whole days (always round up)
+  - Use Math.max(0, days) to prevent negative values
+  - Return null if no endDate set
+- ESLint: react-hooks/set-state-in-effect rule:
+  - Error when calling setState directly in useEffect body
+  - Legitimate case: loading initial state from external source (localStorage)
+  - Solution: add eslint-disable-next-line before setState
+  - Document with comment: "// Load from localStorage on mount"
+- Tier colors across UI:
+  - Free: bg-zinc-100 text-zinc-700 (neutral grey)
+  - Pro: bg-blue-100 text-blue-700 (professional blue)
+  - Elite: bg-purple-100 text-purple-700 (premium purple)
+  - Apply consistently: badges, cards, buttons, highlights
+  - Include dark mode variants: dark:bg-*-900/30 dark:text-*-300
+- Integration with existing systems:
+  - copy-allocations: import subscriptionManager, check before create
+  - navigation headers: add <SubscriptionBadge /> component
+  - homepage: add link to /settings with distinct styling
+  - API routes: check hasApiAccess() for elite-only endpoints (TODO)
+- Subscription state updates:
+  - Immediate localStorage write after any change
+  - Call loadSubscription() or update local state
+  - No database sync needed in MVP (localStorage only)
+  - Production: would sync with backend API
+- Copy slots calculation:
+  - Get tier config: getTierConfig(tier)
+  - If unlimited: return 'unlimited'
+  - Else: Math.max(0, config.copySlots - currentCount)
+  - Display: {slots === 'unlimited' ? '∞' : `${slots} slots`}
+- Upgrade flow UX:
+  - Click "Upgrade to Pro" → open modal
+  - Modal shows tier info, price, payment options
+  - User selects payment method (USDC recommended for lower fees)
+  - Click "Confirm Payment" → processing state
+  - Show success with checkmark → auto-close
+  - Page refreshes to show new tier immediately
+- Cancel/reactivate pattern:
+  - Cancel: set status to 'cancelled', keep endDate
+  - User retains access until endDate
+  - Show "Cancelled - access until end of period" message
+  - Reactivate button available while status='cancelled'
+  - Reactivate: set status back to 'active', set autoRenew=true
+- Payment info display:
+  - Show payment method: "Credit Card (Stripe)" or "USDC on Base"
+  - Show Stripe ID if present: stripeSubscriptionId
+  - Show transaction hash if crypto: txHash in monospace font
+  - Show auto-renew status: "Enabled" or "Disabled"
+  - Helps users verify and track their payments
+
 ### 2026-02-09 - Iteration 13
 **Discovery**: ACP offering API endpoints for programmatic copy trading
 **Files**: app/api/trader-stats/route.ts, app/api/copy-signal/route.ts, app/api/copy-execute/route.ts, app/api/README.md
