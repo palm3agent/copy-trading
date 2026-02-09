@@ -23,6 +23,11 @@ export function TraderCard({
 }: TraderCardProps) {
   const [showCopyModal, setShowCopyModal] = useState(false);
   const [copyAmount, setCopyAmount] = useState('');
+  const [maxPositionSize, setMaxPositionSize] = useState('100');
+  const [stopLoss, setStopLoss] = useState('');
+  const [assetFilters, setAssetFilters] = useState('');
+  const [delaySeconds, setDelaySeconds] = useState('0');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [isCopying, setIsCopying] = useState(
     copyAllocations.isCopyingTrader('hyperliquid', address)
@@ -52,14 +57,58 @@ export function TraderCard({
         return;
       }
 
-      // Create allocation
-      copyAllocations.createAllocation('hyperliquid', address, amount);
+      // Build settings object
+      const settings: {
+        maxPositionSize?: number;
+        stopLossOverride?: number;
+        assetFilters?: string[];
+        delaySeconds?: number;
+      } = {};
+
+      if (maxPositionSize) {
+        const maxPos = parseFloat(maxPositionSize);
+        if (maxPos > 0 && maxPos <= 100) {
+          settings.maxPositionSize = maxPos;
+        }
+      }
+
+      if (stopLoss) {
+        const sl = parseFloat(stopLoss);
+        if (sl > 0 && sl <= 100) {
+          settings.stopLossOverride = sl;
+        }
+      }
+
+      if (assetFilters) {
+        const filters = assetFilters
+          .split(',')
+          .map(s => s.trim())
+          .filter(s => s.length > 0);
+        if (filters.length > 0) {
+          settings.assetFilters = filters;
+        }
+      }
+
+      if (delaySeconds) {
+        const delay = parseInt(delaySeconds);
+        if (delay >= 0) {
+          settings.delaySeconds = delay;
+        }
+      }
+
+      // Create allocation with settings
+      copyAllocations.createAllocation('hyperliquid', address, amount, settings);
 
       // Update UI state
       setIsCopying(true);
       setCopySuccess(true);
       setShowCopyModal(false);
       setCopyAmount('');
+      setMaxPositionSize('100');
+      setStopLoss('');
+      setAssetFilters('');
+      setDelaySeconds('0');
+      setShowAdvanced(false);
 
       // Show success message briefly
       setTimeout(() => {
@@ -147,7 +196,7 @@ export function TraderCard({
             <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
               Set the amount of capital you want to allocate to copying {formatAddress(address)}
             </p>
-            <div className="mb-6">
+            <div className="mb-4">
               <label htmlFor="copyAmount" className="mb-2 block text-sm font-medium text-zinc-900 dark:text-zinc-100">
                 Allocation Amount (USD)
               </label>
@@ -160,6 +209,93 @@ export function TraderCard({
                 className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               />
             </div>
+
+            {/* Advanced Settings Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              className="mb-4 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              {showAdvanced ? '▼ Hide Advanced Settings' : '▶ Show Advanced Settings'}
+            </button>
+
+            {/* Advanced Settings */}
+            {showAdvanced && (
+              <div className="mb-4 space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                <div>
+                  <label htmlFor="maxPositionSize" className="mb-2 block text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    Max Position Size (% of allocation)
+                  </label>
+                  <input
+                    id="maxPositionSize"
+                    type="number"
+                    value={maxPositionSize}
+                    onChange={(e) => setMaxPositionSize(e.target.value)}
+                    placeholder="100"
+                    min="1"
+                    max="100"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  />
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Limit individual positions to this % of your total allocation (default: 100%)
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="stopLoss" className="mb-2 block text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    Stop Loss Override (%)
+                  </label>
+                  <input
+                    id="stopLoss"
+                    type="number"
+                    value={stopLoss}
+                    onChange={(e) => setStopLoss(e.target.value)}
+                    placeholder="20"
+                    min="1"
+                    max="100"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  />
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Automatically stop copying if total loss exceeds this % (optional)
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="assetFilters" className="mb-2 block text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    Asset Filters
+                  </label>
+                  <input
+                    id="assetFilters"
+                    type="text"
+                    value={assetFilters}
+                    onChange={(e) => setAssetFilters(e.target.value)}
+                    placeholder="BTC, ETH, SOL"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  />
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Only copy trades for these assets (comma-separated, leave empty for all)
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="delaySeconds" className="mb-2 block text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    Execution Delay (seconds)
+                  </label>
+                  <input
+                    id="delaySeconds"
+                    type="number"
+                    value={delaySeconds}
+                    onChange={(e) => setDelaySeconds(e.target.value)}
+                    placeholder="0"
+                    min="0"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  />
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Wait this many seconds before copying a trade (default: 0 for immediate)
+                  </p>
+                </div>
+              </div>
+            )}
             <div className="flex gap-3">
               <button
                 onClick={() => setShowCopyModal(false)}

@@ -35,7 +35,7 @@
 
 | # | Task | Status | Spec Reference | Notes |
 |---|------|--------|----------------|-------|
-| 11 | Add copy settings (max size, stop loss, filters) | pending | PRD.md#copy-mechanism | User preferences |
+| 11 | Add copy settings (max size, stop loss, filters) | in-progress | PRD.md#copy-mechanism | User preferences |
 | 12 | Implement WebSocket for real-time position updates | pending | | Live mirroring |
 | 13 | Create ACP offering for copy signals | pending | PRD.md#acp-integration | Agent service |
 | 14 | Add subscription/payment system | pending | PRD.md#revenue-model | Stripe or crypto |
@@ -57,10 +57,10 @@
 
 > Updated each loop iteration. Shows real-time progress.
 
-**Iteration**: 10
-**Started**: 2026-02-09 14:30 UTC
-**Working On**: Task 10 - Create portfolio dashboard
-**Status**: Completed
+**Iteration**: 11
+**Started**: 2026-02-09 15:45 UTC
+**Working On**: Task 11 - Add copy settings (max size, stop loss, filters)
+**Status**: In progress
 
 ---
 
